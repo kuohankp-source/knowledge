@@ -204,6 +204,20 @@ td.code{font-family:var(--f-code);font-weight:700;white-space:nowrap}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .err{color:#F2867E}}
 :root[data-theme="dark"] .err{color:#F2867E}
 @media (max-width:520px){.who #who-name{display:none}}
+
+/* 每一層一個淡色底：同仁練習 冷灰藍、基本版 綠、進階版 紫、客人誤區 杏、閒聊素材 玫瑰 */
+:root{--t1:#EDF1F6; --t2:#E6F2EA; --t3:#EEEAF9; --t4:#FBF0E1; --t5:#F8EBEE;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--t1:#1F2731; --t2:#1B2D23; --t3:#262338; --t4:#332A1C; --t5:#32242A;}}
+:root[data-theme="dark"]{--t1:#1F2731; --t2:#1B2D23; --t3:#262338; --t4:#332A1C; --t5:#32242A;}
+.sheet .layer,.card .layer{border-top:0;border-radius:12px;padding:14px 16px;margin-top:10px}
+.sheet .layer.l1,.card .layer.l1{background:var(--t1)}
+.sheet .layer.l2,.card .layer.l2{background:var(--t2)}
+.sheet .layer.l3,.card .layer.l3{background:var(--t3)}
+.sheet .layer.l4,.card .layer.l4{background:var(--t4)}
+.sheet .layer.l5,.card .layer.l5{background:var(--t5)}
+.layer .lname .tag{background:var(--surface)!important}
+.layer .note{background:var(--surface)}
+.card.back .layer{padding:10px 12px;margin-top:8px}
 </style>
 </head>
 <body>
