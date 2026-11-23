@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>商品特性介紹教材</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+[hidden]{display:none!important}
+
+/* Layout: login gate, then sticky header (product line + read/practice). Read = index rail + one attribute sheet; Practice = one flash card. */
+:root{
+  --bg:#F2F4F1; --surface:#FFFFFF; --ink:#1B2420; --muted:#5A6660; --line:#D4DBD6; --line-strong:#9AA79F;
+  --must:#2C7A57; --must-soft:#E2F0E8; --adv:#5644B0; --adv-soft:#ECE9FA; --extra:#7A6A55; --extra-soft:#F1ECE4;
+  --focus:#2F6FDB;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-code:"Space Grotesk","Noto Sans TC",ui-sans-serif,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121815; --surface:#1B2320; --ink:#E6ECE8; --muted:#A1ADA6; --line:#2F3B35; --line-strong:#5B6862;
+  --must:#6CC79B; --must-soft:#1D3328; --adv:#A99BF2; --adv-soft:#27233D; --extra:#CDB99B; --extra-soft:#30291F;
+  --focus:#7FA8F0; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#121815; --surface:#1B2320; --ink:#E6ECE8; --muted:#A1ADA6; --line:#2F3B35; --line-strong:#5B6862;
+  --must:#6CC79B; --must-soft:#1D3328; --adv:#A99BF2; --adv-soft:#27233D; --extra:#CDB99B; --extra-soft:#30291F;
+  --focus:#7FA8F0; color-scheme:dark;}
+*,*::before,*::after{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.7}
+button,select{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand{font-weight:900;font-size:18px;letter-spacing:.02em}
+.brand small{font-weight:500;color:var(--muted);font-size:13px;margin-left:8px}
+.modes{display:inline-flex;background:var(--bg);border-radius:999px;padding:3px;gap:2px}
+.modes a{text-decoration:none;color:var(--muted);font-weight:700;padding:6px 18px;border-radius:999px;font-size:15px}
+.modes a[aria-current="page"]{background:var(--ink);color:var(--surface)}
+
+main{max-width:1080px;margin:0 auto;padding-block:24px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* ---------- READ ---------- */
+.read{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;align-items:start}
+.index{position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px);max-height:calc(100vh - 100px);overflow:auto;padding-right:4px}
+.index h3{font-size:12.5px;font-weight:700;color:var(--muted);margin:16px 6px 4px;letter-spacing:.04em}
+.index h3:first-child{margin-top:0}
+.index a{display:flex;align-items:baseline;gap:8px;padding:5px 8px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:15px;line-height:1.4}
+.index a:hover{background:var(--surface)}
+.index a[aria-current="true"]{background:var(--ink);color:var(--surface)}
+.index a[aria-current="true"] .ic{color:inherit}
+.ic{font-family:var(--f-code);font-weight:700;color:var(--must);min-width:2em}
+.stg{margin-left:auto;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.index a[aria-current="true"] .stg{color:inherit;opacity:.75}
+
+.sheet{min-width:0}
+.sheet-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;padding-bottom:14px;border-bottom:2px solid var(--ink);margin-bottom:8px}
+.sheet-code{font-family:var(--f-code);font-weight:700;font-size:52px;line-height:.9;color:var(--must)}
+.sheet-title{font-size:28px;font-weight:900;line-height:1.2;text-wrap:balance;margin:0}
+.sheet-meta{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12.5px;border:1px solid var(--line-strong);border-radius:999px;padding:1px 10px;color:var(--muted);white-space:nowrap}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 4px;font-size:14px;color:var(--muted)}
+.toggle{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.toggle input{width:18px;height:18px;accent-color:var(--must)}
+.back-index{display:none;background:none;border:0;color:var(--must);font-weight:700;cursor:pointer;padding:4px 0}
+
+.layer{display:grid;grid-template-columns:118px minmax(0,1fr);gap:4px 18px;padding:16px 0;border-top:1px solid var(--line)}
+.layer:first-of-type{border-top:0}
+.lname{font-weight:700;font-size:15px;line-height:1.45}
+.lname .lc{display:block;font-family:var(--f-code);font-size:13px;color:var(--muted);font-weight:500}
+.lname .tag{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:700;border-radius:4px;padding:0 6px}
+.layer.must .lname .tag{background:var(--must-soft);color:var(--must)}
+.layer.extra .lname .tag{background:var(--extra-soft);color:var(--extra)}
+.layer.l2 .lbody{font-size:17.5px;font-weight:500}
+.layer.l3 .lname{color:var(--adv)}
+.layer.extra{background:transparent}
+.layer.extra .lname{color:var(--extra)}
+.lbody{min-width:0}
+.lbody ul,.lbody ol{margin:0;padding-left:1.25em}
+.lbody li+li{margin-top:6px}
+.lbody p{margin:0}
+.qa{list-style:none;padding:0!important}
+.qa li+li{margin-top:12px}
+.qa .q{font-weight:700}
+.qa .q::before{content:"客人　";color:var(--extra);font-weight:700}
+.qa .a{padding-left:3.1em;text-indent:-1.6em}
+.qa .a::before{content:"→　";color:var(--extra);font-weight:700}
+.qa .ref{color:var(--muted)}
+.subhead{font-size:13px;font-weight:700;color:var(--muted);margin:10px 0 4px}
+.subhead:first-child{margin-top:0}
+.note{margin-top:10px;background:var(--must-soft);border-radius:8px;padding:8px 12px;font-size:15px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:28px;padding-top:16px;border-top:2px solid var(--ink)}
+.pager a{text-decoration:none;color:var(--ink);font-weight:700;display:flex;flex-direction:column;max-width:48%}
+.pager a small{font-weight:500;color:var(--muted);font-size:12.5px}
+.pager a.next{text-align:right;margin-left:auto}
+
+.prose h2{font-size:28px;font-weight:900;margin:0 0 12px;text-wrap:balance}
+.prose h3{font-size:18px;margin:26px 0 8px}
+.prose p{margin:0 0 12px;max-width:42em}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:420px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:700}
+td.code{font-family:var(--f-code);font-weight:700;white-space:nowrap}
+.pill-must{color:var(--must);font-weight:700}.pill-extra{color:var(--extra);font-weight:700}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
+.stages div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stages b{display:block}
+.stages span{font-family:var(--f-code);font-size:14px;color:var(--muted)}
+.rules{counter-reset:r;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.rules li{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.rules b{display:block;font-size:17px}
+
+/* ---------- PRACTICE ---------- */
+.practice{max-width:640px;margin:0 auto}
+.filters{display:grid;gap:10px;margin-bottom:18px}
+.frow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.flab{font-size:13px;font-weight:700;color:var(--muted);min-width:3.2em}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line-strong);background:var(--surface);border-radius:999px;padding:3px 13px;font-size:14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.progress{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);margin-bottom:8px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--must);width:0;transition:width .3s}
+
+.stack{position:relative;perspective:1400px}
+.stack::before,.stack::after{content:"";position:absolute;left:10px;right:10px;height:100%;border-radius:16px;background:var(--surface);border:1px solid var(--line);z-index:0}
+.stack::before{top:12px;left:20px;right:20px;opacity:.5}
+.stack::after{top:6px;opacity:.8}
+.stack.empty::before,.stack.empty::after{display:none}
+.card{position:relative;z-index:1;background:var(--surface);border:1px solid var(--line-strong);border-radius:16px;min-height:330px;
+  padding:22px 24px 20px;cursor:pointer;transform-style:preserve-3d;transition:transform .16s ease-in;display:flex;flex-direction:column;
+  box-shadow:0 10px 24px -18px rgba(0,0,0,.45)}
+.card.turn{transform:rotateY(90deg)}
+.card.front .fmeta{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted)}
+.card.front .fmain{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:20px 0}
+.card.front .fcode{font-family:var(--f-code);font-size:64px;font-weight:700;line-height:1;color:var(--must)}
+.card.front .fname{font-size:34px;font-weight:900;line-height:1.25;text-wrap:balance}
+.card.front .fhint{text-align:center;font-size:14px;color:var(--muted)}
+.card.back .bhead{display:flex;align-items:baseline;gap:10px;padding-bottom:10px;border-bottom:2px solid var(--ink);margin-bottom:4px}
+.card.back .bhead b{font-family:var(--f-code);color:var(--must);font-size:22px}
+.card.back .bhead span{font-weight:900;font-size:19px}
+.card.back .layer{grid-template-columns:96px minmax(0,1fr);padding:11px 0}
+.card.back .layer.l2 .lbody{font-size:16.5px}
+.done-card{cursor:default;align-items:center;justify-content:center;text-align:center;gap:8px}
+.done-card b{font-size:26px}
+.done-card p{margin:0;color:var(--muted)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.actions button{border-radius:12px;padding:12px;font-weight:700;font-size:16px;cursor:pointer;border:1px solid var(--line-strong);background:var(--surface)}
+.actions .ok{background:var(--must);border-color:var(--must);color:var(--surface)}
+.actions .flip{grid-column:1/-1;background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.actions button:disabled{opacity:.4;cursor:default}
+.keys{text-align:center;font-size:12.5px;color:var(--muted);margin-top:10px}
+.reset{background:none;border:0;color:var(--must);font-weight:700;cursor:pointer;font-size:14px;padding:0}
+.primary{border-radius:12px;padding:10px 22px;font-weight:700;cursor:pointer;border:0;background:var(--must);color:var(--surface);margin-top:8px}
+
+@media (max-width:820px){
+  .read{grid-template-columns:1fr}
+  .index{position:static;max-height:none}
+  .read.has-sheet .index{display:none}
+  .read:not(.has-sheet) .sheet{display:none}
+  .back-index{display:inline-block}
+  .index a{padding:10px 8px;font-size:16px}
+}
+@media (max-width:520px){
+  .layer{grid-template-columns:1fr;gap:2px}
+  .lname .lc{display:inline;margin-right:6px}
+  .lname .tag{margin-left:6px;margin-top:0}
+  .sheet-code{font-size:40px}.sheet-title{font-size:24px}
+  .card{padding:18px 16px;min-height:300px}
+  .card.back .layer{grid-template-columns:1fr}
+  .card.front .fcode{font-size:52px}.card.front .fname{font-size:28px}
+  .stages{grid-template-columns:1fr}
+  .keys{display:none}
+}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.bar i{transition:none}}
+
+.who{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.who button{border:1px solid var(--line-strong);background:transparent;border-radius:999px;padding:3px 12px;cursor:pointer;font-size:13.5px}
+.lines-bar{border-top:1px solid var(--line)}
+.lines-in{max-width:1080px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.lines-in button{border:1px solid var(--line-strong);background:var(--surface);border-radius:999px;padding:3px 14px;font-size:14px;cursor:pointer;white-space:nowrap}
+.lines-in button[aria-pressed="true"]{background:var(--must);border-color:var(--must);color:var(--surface)}
+.gate{max-width:380px;margin:8vh auto 0;display:grid;gap:10px}
+.gate-brand{font-size:13px;font-weight:700;color:var(--must);letter-spacing:.08em}
+.gate h1{font-size:26px;font-weight:900;margin:0;line-height:1.3;text-wrap:balance}
+.gate-sub{margin:0;color:var(--muted);font-size:15px}
+.gate-form{display:grid;gap:14px;margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.field{display:grid;gap:4px}
+.field label{font-size:13.5px;font-weight:700;color:var(--muted)}
+.field input{font:inherit;font-size:18px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:10px;background:var(--bg);color:var(--ink);letter-spacing:.04em;width:100%}
+.field input:focus{outline:2px solid var(--focus);outline-offset:1px}
+.gate-form .primary{margin-top:0;padding:12px;font-size:16px}
+.gate-form .primary:disabled{opacity:.6}
+.err{margin:0;color:#B3261E;font-size:14px}
+.info{margin:0;color:var(--muted);font-size:14px;background:var(--bg);padding:8px 10px;border-radius:8px}
+.muted{color:var(--muted);font-size:14px;padding:6px 8px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .err{color:#F2867E}}
+:root[data-theme="dark"] .err{color:#F2867E}
+@media (max-width:520px){.who #who-name{display:none}}
+</style>
+</head>
+<body>
+<header class="top" id="topbar" hidden><div class="top-in">
+  <div class="brand">商品特性介紹教材<small id="line-name"></small></div>
+  <nav class="modes" aria-label="模式">
+    <a href="#read" id="m-read">閱讀</a>
+    <a href="#practice" id="m-practice">練習</a>
+  </nav>
+  <div class="who"><span id="who-name"></span><button type="button" id="logout-btn">登出</button></div>
+</div>
+<div class="lines-bar" id="lines-bar" hidden><div class="lines-in" id="lines-in"></div></div>
+</header>
+<main id="app"></main>
+
+<script>
+/* ===== 設定：部署 GAS 後，把網頁應用程式網址貼在這裡 ===== */
+const API = 'https://script.google.com/macros/s/AKfycbzhPhjzsmxwNCROBO6h3sHrx2F-BlFjlUU8KirEkc3CZqWevjHK9zkt7P0HzhlvkM4d/exec';
+
+const DEVICE_KEY = 'sanada_device_token', DEVICE_INFO_KEY = 'sanada_device_info';
+const SESSION_KEY = 'training_session';
+const app = document.getElementById('app');
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
+const ss={get(k,d){try{const v=sessionStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v));}catch(e){}},del(k){try{sessionStorage.removeItem(k);}catch(e){}}};
+
+async function api(action, body={}){
+  const res = await fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action, ...body}), keepalive: action==='log'||action==='logout'});
+  return res.json();
+}
+
+const LT = {1:'同仁練習',2:'基本版',3:'進階版',4:'客人誤區',5:'閒聊素材'};
+const STAGE = {1:'到店先學',2:'上手後補充',3:'進階專業'};
+let S = null;          // {session, user, device, idleMinutes, exp}
+let DATA = null;       // 內容
+let LINE = null;       // 目前商品線 id
+let CARDS = [], BY = {}, CATS = {};
+
+/* ---------------- 動作紀錄 ---------------- */
+let queue = [];
+const QKEY = () => 'training_queue';
+function track(action, card, extra){
+  if(!S) return;
+  queue.push({t:Date.now(), action, target: card?card.id:'', targetName: card?card.id+' '+card.name:'', extra: extra==null?'':extra});
+  ls.set(QKEY(), {session:S.session, events:queue});
+  if(queue.length>=15) flush();
+}
+async function flush(){
+  if(!S || !queue.length) return;
+  const batch = queue.splice(0, queue.length);
+  ls.set(QKEY(), {session:S.session, events:queue});
+  try{ const r = await api('log',{session:S.session, events:batch}); if(!r.ok && r.error==='session_expired'){ expire(); } }
+  catch(e){ queue = batch.concat(queue); ls.set(QKEY(), {session:S.session, events:queue}); }
+}
+setInterval(flush, 20000);
+addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') flush(); });
+
+/* ---------------- 閒置與到期 ---------------- */
+let lastActive = Date.now();
+['pointerdown','keydown','scroll','touchstart'].forEach(ev=>addEventListener(ev,()=>{lastActive=Date.now();},{passive:true}));
+setInterval(()=>{
+  if(!S) return;
+  const idleMs = (S.idleMinutes||20)*60000;
+  if(Date.now()-lastActive > idleMs) doLogout('idle_logout', '閒置太久，已自動登出。');
+  else if(Date.now() > S.exp) doLogout('auto_logout', '已到換班登出時間，請重新登入。');
+}, 30000);
+
+async function doLogout(action, msg){
+  if(!S) return;
+  const s = S; S = null;
+  queue.push({t:Date.now(), action});
+  const events = queue.splice(0, queue.length); ls.del(QKEY());
+  ss.del(SESSION_KEY);
+  try{ await api('logout',{session:s.session, events}); }catch(e){}
+  DATA = null; showLogin(msg);
+}
+function expire(){ S=null; ss.del(SESSION_KEY); DATA=null; showLogin('登入已過期，請重新登入。'); }
+document.getElementById('logout-btn').onclick=()=>doLogout('logout');
+
+/* ---------------- 裝置登記與登入 ---------------- */
+function gate(title, sub){
+  document.getElementById('topbar').hidden = true;
+  app.textContent='';
+  const w = el('div','gate');
+  w.appendChild(el('div','gate-brand','真田騎士用品'));
+  w.appendChild(el('h1',null,title));
+  if(sub) w.appendChild(el('p','gate-sub',sub));
+  app.appendChild(w); return w;
+}
+function field(id,label,type,extra){
+  const f=el('div','field'); const l=el('label',null,label); l.htmlFor=id; const i=document.createElement('input');
+  i.id=id; i.type=type||'text'; i.autocomplete='off'; i.spellcheck=false; Object.assign(i, extra||{}); f.appendChild(l); f.appendChild(i); return [f,i];
+}
+function showRegister(msg){
+  const w = gate('登記這台裝置','第一次在這台手機或平板使用，需要輸入老闆或店長提供的裝置碼。登記一次就好。');
+  const form=el('form','gate-form'); const [f,inp]=field('device-code','裝置碼','text',{autocapitalize:'characters',placeholder:'例如 S7K2QX'});
+  form.appendChild(f); const err=el('p','err',msg||''); err.hidden=!msg; form.appendChild(err);
+  const b=el('button','primary','登記裝置'); b.type='submit'; form.appendChild(b); w.appendChild(form);
+  form.onsubmit=async e=>{ e.preventDefault(); const code=inp.value.trim(); if(!code){err.textContent='請輸入裝置碼。';err.hidden=false;return;}
+    b.disabled=true; b.textContent='登記中…';
+    try{ const r=await api('registerDevice',{deviceCode:code});
+      if(r.ok){ ls.set(DEVICE_KEY,r.token); ls.set(DEVICE_INFO_KEY,r.device); showLogin(); return; }
+      err.textContent = {device_code_invalid:'找不到這組裝置碼，或已停用。請確認後再試。',device_code_used:'這組裝置碼已經登記在別台裝置。請向老闆或店長要一組新的。'}[r.error] || '登記失敗，請稍後再試。';
+    }catch(e2){ err.textContent='連不上伺服器，請確認網路後再試。'; }
+    err.hidden=false; b.disabled=false; b.textContent='登記裝置'; };
+  inp.focus();
+}
+function showLogin(msg){
+  const dev = ls.get(DEVICE_INFO_KEY,null);
+  const w = gate('商品特性介紹教材', dev ? `${dev.label||'門市裝置'}・請用自己的人員代碼登入` : '請用自己的人員代碼登入');
+  const form=el('form','gate-form');
+  const [f1,code]=field('login-code','人員代碼','text',{autocapitalize:'characters'});
+  const [f2,pw]=field('login-pw','密碼','password',{inputMode:'numeric'});
+  form.appendChild(f1); form.appendChild(f2);
+  const err=el('p','err',msg||''); err.hidden=!msg; if(msg&&/自動|過期|換班/.test(msg)) err.className='info'; form.appendChild(err);
+  const b=el('button','primary','登入'); b.type='submit'; form.appendChild(b); w.appendChild(form);
+  form.onsubmit=async e=>{ e.preventDefault(); err.className='err';
+    if(!code.value.trim()||!pw.value){err.textContent='請輸入人員代碼和密碼。';err.hidden=false;return;}
+    b.disabled=true; b.textContent='登入中…';
+    try{ const r=await api('login',{deviceToken:ls.get(DEVICE_KEY,''), code:code.value, password:pw.value});
+      if(r.ok){ S={session:r.session,user:r.user,device:r.device,idleMinutes:r.idleMinutes,exp:r.exp}; ss.set(SESSION_KEY,S); ls.set(DEVICE_INFO_KEY,r.device); lastActive=Date.now(); await loadContent(); return; }
+      if(r.error==='device_invalid'){ ls.del(DEVICE_KEY); ls.del(DEVICE_INFO_KEY); showRegister('這台裝置的登記已失效，請重新輸入裝置碼。'); return; }
+      err.textContent = r.error==='login_failed' ? '人員代碼或密碼不正確。' : '登入失敗，請稍後再試。';
+    }catch(e2){ err.textContent='連不上伺服器，請確認網路後再試。'; }
+    err.hidden=false; b.disabled=false; b.textContent='登入'; };
+  code.focus();
+}
+
+/* ---------------- 載入內容 ---------------- */
+async function loadContent(){
+  gate('載入教材中…');
+  let r; try{ r = await api('content',{session:S.session}); }catch(e){ gate('連不上伺服器','請確認網路後重新整理頁面。'); return; }
+  if(!r.ok){ expire(); return; }
+  DATA = r;
+  const prefLine = ls.get('line_'+S.user.code, null);
+  LINE = (DATA.lines.find(l=>l.id===prefLine)||DATA.lines[0]||{}).id || null;
+  const pend = ls.get(QKEY(), null); if(pend && pend.session===S.session && pend.events) queue = pend.events;
+  buildLine();
+  document.getElementById('topbar').hidden=false;
+  document.getElementById('who-name').textContent = S.user.name || S.user.code;
+  route();
+}
+function buildLine(){
+  CATS = {}; DATA.cats.forEach(c=>CATS[c.id]=c);
+  const catOrder = id => (CATS[id]||{order:99}).order;
+  CARDS = DATA.cards.filter(c=>c.lines.includes(LINE)).sort((a,b)=>catOrder(a.cat)-catOrder(b.cat)||a.order-b.order);
+  BY = {};
+  CARDS.forEach((c,i)=>{ c.i=i; BY[c.id]=c; c.layers={}; });
+  DATA.layers.forEach(L=>{ const c=BY[L.cardId]; if(!c) return; (c.layers[L.layer] ||= []).push(L); });
+  const line = DATA.lines.find(l=>l.id===LINE);
+  document.getElementById('line-name').textContent = line ? line.name : '';
+  const bar = document.getElementById('lines-bar'), inner = document.getElementById('lines-in');
+  bar.hidden = DATA.lines.length < 2; inner.textContent='';
+  DATA.lines.forEach(l=>{ const b=el('button',null,l.name); b.type='button'; b.setAttribute('aria-pressed',String(l.id===LINE));
+    b.onclick=()=>{ LINE=l.id; ls.set('line_'+S.user.code,LINE); track('switch_line',null,l.id); buildLine(); P=null; location.hash = currentMode==='practice'?'#practice':'#read'; route(); };
+    inner.appendChild(b); });
+}
+
+/* ---------------- 共用：一層內容 ---------------- */
+function layerEl(c,n,compact){
+  const rows = c.layers[n] || []; const must = n<=3;
+  const row = el('section','layer l'+n+(must?' must':' extra'));
+  const nm = el('div','lname'); nm.appendChild(el('span','lc',c.id+'-'+n)); nm.appendChild(document.createTextNode(LT[n]));
+  if(!compact){ nm.appendChild(document.createElement('br')); nm.appendChild(el('span','tag',must?'必學':'附加')); }
+  row.appendChild(nm);
+  const body = el('div','lbody');
+  if(n===5 && CATS[c.cat] && CATS[c.cat].sharedChat.length){
+    body.appendChild(el('div','subhead',CATS[c.cat].name+'共通'));
+    const u=el('ul'); CATS[c.cat].sharedChat.forEach(t=>u.appendChild(el('li',null,t))); body.appendChild(u);
+    if(rows.length) body.appendChild(el('div','subhead','這張卡'));
+  }
+  const main = rows.filter(r=>r.style!=='note');
+  if(main.length){
+    if(main.some(r=>r.style==='qa')){
+      const ul=el('ul','qa');
+      main.forEach(r=>{ const li=el('li'); if(r.style==='qa'){ li.appendChild(el('div','q',r.text)); li.appendChild(el('div','a',r.answer)); } else li.appendChild(el('div','ref',r.text)); ul.appendChild(li); });
+      body.appendChild(ul);
+    } else {
+      const ordered = main.length>1 && main.every(r=>r.style==='step');
+      const list = el(ordered?'ol':'ul'); main.forEach(r=>list.appendChild(el('li',null,r.text))); body.appendChild(list);
+    }
+  }
+  rows.filter(r=>r.style==='note').forEach(r=>body.appendChild(el('div','note',r.text)));
+  row.appendChild(body);
+  return row;
+}
+function hasLayer(c,n){ return (c.layers[n]&&c.layers[n].length) || (n===5 && CATS[c.cat] && CATS[c.cat].sharedChat.length); }
+
+/* ---------------- 閱讀 ---------------- */
+let mustOnly = ls.get('mustOnly', false), lastOpened = null;
+function indexEl(cur){
+  const nav = el('nav','index'); nav.setAttribute('aria-label','目錄');
+  const link=(id,code,name,stg)=>{const a=el('a');a.href='#'+id;if(cur===id)a.setAttribute('aria-current','true');
+    if(code)a.appendChild(el('span','ic',code));a.appendChild(el('span',null,name));if(stg)a.appendChild(el('span','stg','階段 '+stg));return a;};
+  nav.appendChild(el('h3',null,'開始之前'));
+  nav.appendChild(link('intro','','前言與使用方式'));
+  nav.appendChild(link('rules','','對客用語原則'));
+  let last='';
+  CARDS.forEach(c=>{ if(c.cat!==last){nav.appendChild(el('h3',null,c.cat+' '+(CATS[c.cat]?CATS[c.cat].name:'')));last=c.cat;}
+    nav.appendChild(link(c.id,c.id,c.name,c.stage)); });
+  if(!CARDS.length) nav.appendChild(el('p','muted','這條商品線還沒有卡片。'));
+  return nav;
+}
+function renderRead(id){
+  app.textContent='';
+  const wrap = el('div','read'+(id?' has-sheet':''));
+  wrap.appendChild(indexEl(id||'intro'));
+  const sheet = el('article','sheet');
+  const back = el('button','back-index','← 回目錄'); back.type='button'; back.onclick=()=>{ location.hash='#read'; };
+  sheet.appendChild(back);
+  if(!id || id==='intro') sheet.appendChild(introEl());
+  else if(id==='rules') sheet.appendChild(rulesEl());
+  else {
+    const c = BY[id];
+    if(lastOpened!==c.id){ track('open_card', c); lastOpened=c.id; }
+    const h = el('div','sheet-head');
+    h.appendChild(el('div','sheet-code',c.id)); h.appendChild(el('h1','sheet-title',c.name));
+    const meta=el('div','sheet-meta'); meta.appendChild(el('span','chip',c.cat+' '+(CATS[c.cat]?CATS[c.cat].name:''))); meta.appendChild(el('span','chip','階段 '+c.stage+'・'+(STAGE[c.stage]||'')));
+    h.appendChild(meta); sheet.appendChild(h);
+    const tb = el('div','toolbar'); const lab = el('label','toggle'); const cb=document.createElement('input'); cb.type='checkbox'; cb.id='must-only'; cb.checked=mustOnly;
+    cb.onchange=()=>{mustOnly=cb.checked;ls.set('mustOnly',mustOnly);renderRead(id);};
+    lab.appendChild(cb); lab.appendChild(document.createTextNode('只看必學（-1～-3）')); tb.appendChild(lab); sheet.appendChild(tb);
+    [1,2,3,4,5].forEach(n=>{ if(n>3&&mustOnly) return; if(!hasLayer(c,n)) return; sheet.appendChild(layerEl(c,n,false)); });
+    const pg = el('div','pager'); const prev = CARDS[c.i-1], next = CARDS[c.i+1];
+    if(prev){const a=el('a');a.href='#'+prev.id;a.appendChild(el('small',null,'← 上一張'));a.appendChild(document.createTextNode(prev.id+' '+prev.name));pg.appendChild(a);}
+    if(next){const a=el('a','next');a.href='#'+next.id;a.appendChild(el('small',null,'下一張 →'));a.appendChild(document.createTextNode(next.id+' '+next.name));pg.appendChild(a);}
+    sheet.appendChild(pg);
+  }
+  wrap.appendChild(sheet); app.appendChild(wrap);
+}
+function stageList(n){
+  const ids = CARDS.filter(c=>c.stage===n).map(c=>c.id);
+  return ids.length ? ids.join('、') : '—';
+}
+function introEl(){
+  const line = DATA.lines.find(l=>l.id===LINE) || {name:'',intro:''};
+  const s = el('div','prose');
+  s.appendChild(el('h2',null,line.name+'｜前言與使用方式'));
+  line.intro.split('\n').filter(Boolean).forEach(p=>s.appendChild(el('p',null,p)));
+  const rest = el('div'); rest.innerHTML = `<h3>每張卡的五層</h3>
+<div class="table-wrap"><table><thead><tr><th>編號</th><th>層次</th><th>性質</th><th>怎麼用</th></tr></thead><tbody>
+<tr><td class="code">-1</td><td>同仁練習</td><td class="pill-must">必學</td><td>你自己要先會操作、會講解的部分</td></tr>
+<tr><td class="code">-2</td><td>基本版</td><td class="pill-must">必學</td><td>客人停下來看某頂帽子，或你拿起一頂「投石問路」時，要立刻說得出口的一兩句話</td></tr>
+<tr><td class="code">-3</td><td>進階版</td><td class="pill-must">必學</td><td>客人對這個功能有興趣時，再深入說明</td></tr>
+<tr><td class="code">-4</td><td>客人誤區</td><td class="pill-extra">附加</td><td>客人常問的問題、常有的誤解，先知道就能從容回應</td></tr>
+<tr><td class="code">-5</td><td>閒聊素材</td><td class="pill-extra">附加</td><td>回應客人之後，用分享的口吻延伸聊下去</td></tr>
+</tbody></table></div>
+<p style="margin-top:12px">-1 到 -3 是必學內容，也是驗收和測驗的主要範圍。-4 和 -5 是附加內容，幫你提早累積經驗值，不列入主要考題。編號＝類別字母＋數字，例如 B3-2 就是 B3 的基本版。</p>
+<h3>學習順序</h3><div class="stages" id="stages"></div>
+<h3>怎麼背</h3>
+<p>先看卡片的標題，自己試著把 -1 到 -3 講出來，再對照內容。講得出來才算記住，看得懂不算。上方的「練習」會隨機抽卡，讓你用同樣的方式自我測驗。</p>`;
+  s.appendChild(rest);
+  const st = rest.querySelector('#stages');
+  [1,2,3].forEach(n=>{ const d=el('div'); d.appendChild(el('b',null,'階段 '+n+'・'+STAGE[n])); d.appendChild(el('span',null,stageList(n))); st.appendChild(d); });
+  if(CARDS.length){ const p=el('p'); const b=el('button','primary','從 '+CARDS[0].id+' 開始閱讀'); b.type='button'; b.onclick=()=>{location.hash='#'+CARDS[0].id;}; p.appendChild(b); s.appendChild(p); }
+  return s;
+}
+function rulesEl(){
+  const s = el('div','prose');
+  s.innerHTML = `<h2>對客用語原則</h2><p>介紹任何屬性時，都請記得這四點。</p>
+<ol class="rules">
+<li><b>說「示範」，不說「教」</b>有些客人比較敏感，我們不能讓對方覺得我們高人一等。</li>
+<li><b>講「貼合頭型」，不講尺寸</b>不直接告訴客人「您是戴 M」，重點放在幫他調到貼合。</li>
+<li><b>不評價認證標準</b>沒有送檢某項認證，不代表它不會通過；我們只說明各認證是什麼。</li>
+<li><b>先回應，再分享</b>客人有疑問時先把問題答清楚，客人有興趣再用閒聊素材延伸，不要一次講太多。</li>
+</ol>`;
+  return s;
+}
+
+/* ---------------- 練習 ---------------- */
+let P = null;
+const PKEY = () => 'practice_'+S.user.code+'_'+LINE;
+function poolOf(f){ return CARDS.filter(c=>(f.stage===0||c.stage===f.stage)&&(f.cat==='all'||c.cat===f.cat)).map(c=>c.id); }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function newRound(f){ P={f, deck:shuffle(poolOf(f)), known:[], flipped:false}; ls.set(PKEY(),P);
+  track('practice_start', null, {stage:f.stage||'全部', cat:f.cat==='all'?'全部':f.cat, cards:P.deck.length}); }
+function loadP(){
+  P = ls.get(PKEY(), null);
+  if(!P || !P.f || !Array.isArray(P.deck)) newRound({stage:1,cat:'all'});
+  P.deck = P.deck.filter(id=>BY[id]); P.known = P.known.filter(id=>BY[id]); P.flipped=false;
+}
+function renderPractice(){
+  if(!P) loadP();
+  app.textContent='';
+  const wrap = el('div','practice');
+  const fl = el('div','filters');
+  const row=(label,opts,cur,on)=>{const r=el('div','frow');r.appendChild(el('span','flab',label));const s=el('div','seg');
+    opts.forEach(([v,t])=>{const b=el('button',null,t);b.type='button';b.setAttribute('aria-pressed',String(v===cur));b.onclick=()=>on(v);s.appendChild(b);});
+    r.appendChild(s);return r;};
+  fl.appendChild(row('階段',[[1,'1 到店先學'],[2,'2 上手後'],[3,'3 進階'],[0,'全部']],P.f.stage,v=>{newRound({...P.f,stage:v});renderPractice();}));
+  const catsHere = [...new Set(CARDS.map(c=>c.cat))];
+  fl.appendChild(row('類別',[['all','全部']].concat(catsHere.map(k=>[k,k+' '+(CATS[k]?CATS[k].name:'')])),P.f.cat,v=>{newRound({...P.f,cat:v});renderPractice();}));
+  wrap.appendChild(fl);
+  const total = P.deck.length + P.known.length;
+  const pr = el('div','progress');
+  pr.appendChild(el('span',null, total ? `已會 ${P.known.length} / ${total} 張・剩 ${P.deck.length} 張` : '這個組合沒有卡片'));
+  const rs = el('button','reset','重新洗牌'); rs.type='button'; rs.onclick=()=>{newRound(P.f);renderPractice();};
+  pr.appendChild(rs); wrap.appendChild(pr);
+  const bar = el('div','bar'); const bi=el('i'); bi.style.width = total? (P.known.length/total*100)+'%':'0'; bar.appendChild(bi); wrap.appendChild(bar);
+  const stack = el('div','stack'+(P.deck.length<=1?' empty':'')); const card = el('div','card'); stack.appendChild(card); wrap.appendChild(stack);
+  const acts = el('div','actions');
+  const bFlip = el('button','flip','翻面看答案'); bFlip.type='button';
+  const bAgain = el('button','again','再練一次'); bAgain.type='button';
+  const bOk = el('button','ok','我會了'); bOk.type='button';
+  acts.appendChild(bFlip); acts.appendChild(bAgain); acts.appendChild(bOk); wrap.appendChild(acts);
+  wrap.appendChild(el('div','keys','鍵盤：空白鍵翻面・← 再練一次・→ 我會了'));
+  app.appendChild(wrap);
+  function paint(){
+    card.textContent=''; card.className='card';
+    if(!P.deck.length){
+      card.classList.add('done-card'); card.removeAttribute('role'); card.removeAttribute('tabindex');
+      card.appendChild(el('b',null, total?'這一輪都會了':'沒有卡片'));
+      card.appendChild(el('p',null, total?`${total} 張全部完成。換個階段，或重新洗牌再練一次。`:'請換一個階段或類別。'));
+      if(total){const b=el('button','primary','重新洗牌');b.type='button';b.onclick=()=>{newRound(P.f);renderPractice();};card.appendChild(b);}
+      acts.hidden=true; return;
+    }
+    acts.hidden=false;
+    const c = BY[P.deck[0]];
+    card.setAttribute('role','button'); card.tabIndex=0;
+    if(!P.flipped){
+      card.classList.add('front'); card.setAttribute('aria-label',c.id+' '+c.name+'，按一下翻面');
+      const m=el('div','fmeta'); m.appendChild(el('span',null,c.cat+' '+(CATS[c.cat]?CATS[c.cat].name:''))); m.appendChild(el('span',null,'階段 '+c.stage)); card.appendChild(m);
+      const mm=el('div','fmain'); mm.appendChild(el('div','fcode',c.id)); mm.appendChild(el('div','fname',c.name)); card.appendChild(mm);
+      card.appendChild(el('div','fhint','先說出 -1 同仁練習、-2 基本版、-3 進階版，再點一下翻面'));
+    } else {
+      card.classList.add('back'); card.setAttribute('aria-label',c.id+' '+c.name+' 答案，按一下翻回正面');
+      const h=el('div','bhead'); h.appendChild(el('b',null,c.id)); h.appendChild(el('span',null,c.name)); card.appendChild(h);
+      [1,2,3].forEach(n=>{ if(hasLayer(c,n)) card.appendChild(layerEl(c,n,true)); });
+    }
+    bFlip.textContent = P.flipped ? '翻回正面' : '翻面看答案';
+  }
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function flip(){
+    if(!P.deck.length) return;
+    track('flip', BY[P.deck[0]], P.flipped?'翻回正面':'看答案');
+    if(reduce){ P.flipped=!P.flipped; paint(); return; }
+    card.classList.add('turn');
+    setTimeout(()=>{ P.flipped=!P.flipped; paint(); card.classList.add('turn'); requestAnimationFrame(()=>requestAnimationFrame(()=>card.classList.remove('turn'))); },160);
+  }
+  function done(){ if(!P.deck.length) track('round_done', null, {stage:P.f.stage||'全部', cat:P.f.cat==='all'?'全部':P.f.cat, cards:P.known.length}); }
+  function again(){ if(!P.deck.length) return; const id=P.deck.shift(); track('again', BY[id]); const pos=Math.min(P.deck.length, 2+Math.floor(Math.random()*3)); P.deck.splice(pos,0,id); P.flipped=false; ls.set(PKEY(),P); renderPractice(); }
+  function ok(){ if(!P.deck.length) return; const id=P.deck.shift(); track('known', BY[id]); P.known.push(id); P.flipped=false; ls.set(PKEY(),P); done(); renderPractice(); }
+  card.onclick=flip; card.onkeydown=e=>{ if(e.key==='Enter'){e.preventDefault();flip();} };
+  bFlip.onclick=flip; bAgain.onclick=again; bOk.onclick=ok;
+  document.onkeydown = e=>{
+    if(currentMode!=='practice' || e.target.closest('button,input,select')) return;
+    if(e.key===' '){e.preventDefault();flip();} else if(e.key==='ArrowLeft') again(); else if(e.key==='ArrowRight') ok();
+  };
+  paint();
+}
+
+/* ---------------- 路由 ---------------- */
+let currentMode='read';
+function route(){
+  if(!S || !DATA) return;
+  const h = location.hash.slice(1);
+  if(h==='practice'){ currentMode='practice'; renderPractice(); }
+  else { currentMode='read'; document.onkeydown=null; renderRead(BY[h]||h==='rules'?h:(h==='intro'?'intro':null)); }
+  document.getElementById('m-read').setAttribute('aria-current', currentMode==='read'?'page':'false');
+  document.getElementById('m-practice').setAttribute('aria-current', currentMode==='practice'?'page':'false');
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+
+/* ---------------- 啟動 ---------------- */
+(async function start(){
+  if(API.startsWith('PASTE_')){ gate('還沒設定後端網址','請在 index.html 最上方的 API 填入 Google Apps Script 網頁應用程式的網址。'); return; }
+  if(!ls.get(DEVICE_KEY,'')){ showRegister(); return; }
+  const saved = ss.get(SESSION_KEY,null);
+  if(saved && saved.exp > Date.now()){ S = saved; lastActive=Date.now(); await loadContent(); return; }
+  showLogin();
+})();
+</script>
+</body>
+</html>
