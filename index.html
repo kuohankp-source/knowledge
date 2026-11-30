@@ -295,6 +295,12 @@ td.code{font-family:var(--f-code);font-weight:700;white-space:nowrap}
 .rg-chip{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer}
 .rg-chip[aria-pressed="true"]{background:var(--must);border-color:var(--must);color:#fff}
 .range-sum{margin:14px 0 0;font-size:14px;font-weight:700}
+.review-btn{border:1.5px solid var(--must);background:var(--surface);color:var(--must);border-radius:999px;padding:3px 12px;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.review-btn[aria-expanded="true"]{background:var(--must);color:#fff}
+.review-panel{margin:10px 0 14px;display:grid;gap:8px}
+.review-panel .layer{border-radius:10px}
+.review-panel .layer.tested{outline:2px solid currentColor;outline-offset:-2px}
+.tested-tag{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:700;border:1px solid currentColor;border-radius:999px;padding:0 7px}
 .q-head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .q-score{margin-left:auto;font-family:var(--f-code);font-weight:700;color:#B3261E}
 .q-score.full{color:var(--must)}
@@ -923,6 +929,22 @@ function speakResult(wrap){
     const h = el('div','bhead q-head'); h.appendChild(el('b',null,`Q${q.idx}`)); h.appendChild(el('span',null,`${q.card.id} ${q.card.name}・${q.layer===2?'基本版':'進階版'}`));
     if(q.record) h.appendChild(el('span','q-score'+(q.record.hit===q.record.total?' full':''), q.record.hit+' / '+q.record.total));
     box.appendChild(h);
+    // 複習：直接展開這張卡的基本版與進階版
+    const rv = el('button','review-btn','複習這張卡'); rv.type='button'; rv.setAttribute('aria-expanded','false');
+    const panel = el('div','review-panel'); panel.hidden = true;
+    rv.onclick=()=>{
+      const open = panel.hidden;
+      if(open && !panel.childNodes.length){
+        [2,3].forEach(n=>{ if(!hasLayer(q.card,n)) return;
+          const L = layerEl(q.card,n,true); if(n===q.layer){ L.classList.add('tested'); L.querySelector('.lname').appendChild(el('span','tested-tag','本題')); }
+          panel.appendChild(L); });
+        if(!panel.childNodes.length) panel.appendChild(el('p','muted','這張卡沒有基本版或進階版內容。'));
+      }
+      panel.hidden = !open; rv.textContent = open ? '收起卡片' : '複習這張卡'; rv.setAttribute('aria-expanded', String(open));
+      if(open) track('speech_review', q.card, q.layer===2?'基本版':'進階版');
+    };
+    h.appendChild(rv);
+    box.appendChild(panel);
     if(q.status==='error'){
       box.appendChild(el('p','err',(q.err||'判讀失敗')+'。'));
       const re = el('button','again','重新判讀'); re.type='button'; re.onclick=async()=>{ re.disabled=true; re.textContent='判讀中…'; await sendEval(q); if(q.status==='done') await submitTest(); renderSpeak(); }; box.appendChild(re);
