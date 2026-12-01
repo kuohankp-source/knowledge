@@ -309,6 +309,12 @@ td.code{font-family:var(--f-code);font-weight:700;white-space:nowrap}
 .appeal-box textarea{width:100%;margin-top:8px;font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:10px;background:var(--bg);color:var(--ink)}
 .appeal-box .primary{margin-top:8px}
 .hist-item summary{cursor:pointer}
+.speak-top{display:flex;justify-content:flex-end;margin-bottom:12px}
+.hist-btn{border:1.5px solid var(--must);background:var(--surface);color:var(--must);border-radius:999px;padding:7px 16px;font-size:15px;font-weight:700;cursor:pointer}
+.hist-right{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hist-badge{font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.hist-badge.wait{background:var(--t4);color:#8A5A00}
+.hist-badge.done{background:var(--t2);color:var(--must)}
 .hist-q{margin-top:8px;padding-left:10px;border-left:3px solid var(--line)}
 @media (prefers-reduced-motion:reduce){.timebar i{transition:none}}
 
@@ -330,7 +336,7 @@ td.code{font-family:var(--f-code);font-weight:700;white-space:nowrap}
 
 <script>
 /* ===== 設定：部署 GAS 後，把網頁應用程式網址貼在這裡 ===== */
-const API = 'https://script.google.com/macros/s/AKfycbzhPhjzsmxwNCROBO6h3sHrx2F-BlFjlUU8KirEkc3CZqWevjHK9zkt7P0HzhlvkM4d/exec';
+const API = 'PASTE_YOUR_GAS_WEB_APP_URL_HERE';
 
 const DEVICE_KEY = 'sanada_device_token', DEVICE_INFO_KEY = 'sanada_device_info';
 const SESSION_KEY = 'training_session';
@@ -734,6 +740,7 @@ function renderSpeak(){
 }
 function speakIntro(wrap){
   const c = cfg();
+  speakHistoryBtn(wrap);
   const range = getRange(), sel = new Set(range), all = speakCards();
   const rc = el('div','card range-card');
   const rh = el('div','bhead'); rh.appendChild(el('span',null,'出題範圍')); rc.appendChild(rh);
@@ -760,7 +767,7 @@ function speakIntro(wrap){
   wrap.appendChild(rc);
   const card = el('div','card intro-card');
   card.appendChild(el('div','bhead')).appendChild(el('span',null,'口說測驗'));
-  if(!range.length){ card.appendChild(el('p','muted','請先在上方勾選要測驗的卡片。')); wrap.appendChild(card); speakHistoryBtn(wrap); return; }
+  if(!range.length){ card.appendChild(el('p','muted','請先在上方勾選要測驗的卡片。')); wrap.appendChild(card); return; }
   const ul = el('ul','rules-list');
   [`從你選的範圍隨機出題，題目的要點數加起來共 ${c.targetPoints} 個；範圍內不到 ${c.targetPoints} 個就全部考。`,
    `每題只考一種：基本版或進階版，題目上會標示。`,
@@ -774,10 +781,11 @@ function speakIntro(wrap){
   const box = el('div','rec-area'); box.appendChild(go); card.appendChild(box);
   if(TS.error){ card.appendChild(el('p','err',TS.error)); TS.error=null; }
   wrap.appendChild(card);
-  speakHistoryBtn(wrap);
 }
+/* 「我的測驗紀錄」入口：放在口說頁最上方，一進來就看得到 */
 function speakHistoryBtn(wrap){
-  const acts = el('div','actions one'); const h=el('button','again','我的測驗紀錄'); h.type='button'; h.onclick=()=>{ TS.phase='history'; renderSpeak(); }; acts.appendChild(h); wrap.appendChild(acts);
+  const bar = el('div','speak-top'); const h=el('button','hist-btn','我的測驗紀錄・複查結果'); h.type='button';
+  h.onclick=()=>{ TS.phase='history'; renderSpeak(); window.scrollTo(0,0); }; bar.appendChild(h); wrap.appendChild(bar);
 }
 async function startTest(){
   if(!navigator.mediaDevices || !window.MediaRecorder){ TS.error='這台裝置的瀏覽器不支援錄音，請改用 Chrome。'; renderSpeak(); return; }
@@ -973,7 +981,7 @@ function speakResult(wrap){
   const ap = el('div','card appeal-box');
   ap.appendChild(el('div','bhead')).appendChild(el('span',null,'送出複查'));
   const ta = document.createElement('textarea'); ta.id='appeal-text'; ta.rows=2; ta.placeholder='補充說明（可不填）'; ta.disabled=!!TS.appealSent; ap.appendChild(ta);
-  const msg = el('p','info', TS.appealSent?'已送出複查，結果會出現在「我的測驗紀錄」。':''); msg.hidden=!TS.appealSent;
+  const msg = el('p','info', TS.appealSent?'已送出複查。老闆或店長回覆後，可以在口說頁最上方的「我的測驗紀錄・複查結果」看到。':''); msg.hidden=!TS.appealSent;
   const send = el('button','primary','送出勾選的複查'); send.type='button'; send.disabled=!!TS.appealSent;
   send.onclick=async()=>{
     const checks=[...document.querySelectorAll('.appeal-chk input:checked')];
@@ -989,6 +997,8 @@ function speakResult(wrap){
   const again = el('button','again','回到測驗首頁'); again.type='button'; again.onclick=()=>{ TS.phase='intro'; renderSpeak(); };
   const re = el('button','ok','再測一次'); re.type='button'; re.onclick=()=>{ TS.phase='intro'; startTest(); };
   acts.appendChild(again); acts.appendChild(re); wrap.appendChild(acts);
+  const acts2 = el('div','actions one'); const hb = el('button','again','我的測驗紀錄・複查結果'); hb.type='button';
+  hb.onclick=()=>{ TS.phase='history'; renderSpeak(); window.scrollTo(0,0); }; acts2.appendChild(hb); wrap.appendChild(acts2);
 }
 function kv(k,v){ const d=el('div','kv'); d.appendChild(el('span','k',k)); d.appendChild(el('span','v',v)); return d; }
 async function renderHistory(wrap){
@@ -998,16 +1008,25 @@ async function renderHistory(wrap){
   try{ const r = await api('speechHistory',{session:S.session}); list.textContent='';
     if(!r.ok){ list.appendChild(el('p','err','讀取失敗，請稍後再試。')); return; }
     if(!r.tests.length){ list.appendChild(el('p','muted','還沒有測驗紀錄。')); return; }
-    r.tests.forEach(t=>{ const it=el('details','hist-item'); const sm=el('summary','hist-head');
+    list.appendChild(el('p','fhint','點一下每次測驗可以展開明細。申請過複查的題目會顯示處理狀態與老闆／店長的回覆。'));
+    r.tests.forEach((t,ti)=>{ const it=el('details','hist-item'); const sm=el('summary','hist-head');
+      const pending = t.items.some(x=>x.appealPoints && !x.reply && x.reviewedHit==='');
+      const replied = !!t.note || t.items.some(x=>x.reply || x.reviewedHit!=='');
+      if(ti===0 || pending || replied) it.open = true;
       sm.appendChild(el('span',null,t.time + (t.stage ? '・範圍 '+(t.stage.length>24?t.stage.slice(0,24)+'…':t.stage) : '')));
       if(t.status && t.status!=='完成'){ sm.appendChild(el('b','hist-score',t.status.indexOf('自行放棄')>=0?'已放棄':'已中止')); it.appendChild(sm); it.appendChild(el('div','hist-miss',t.status)); list.appendChild(it); return; }
       const fin = t.reviewedHit!==''?t.reviewedHit:t.hit;
-      sm.appendChild(el('b','hist-score'+(Number(fin)===t.total?' full':''), fin+' / '+t.total + (t.reviewedHit!==''?'（複查後）':''))); it.appendChild(sm);
+      const right = el('span','hist-right');
+      if(pending) right.appendChild(el('span','hist-badge wait','複查處理中'));
+      else if(replied) right.appendChild(el('span','hist-badge done','已回覆'));
+      right.appendChild(el('b','hist-score'+(Number(fin)===t.total?' full':''), fin+' / '+t.total + (t.reviewedHit!==''?'（複查後）':'')));
+      sm.appendChild(right); it.appendChild(sm);
       if(t.note) it.appendChild(el('div','hist-reply','老闆／店長：'+t.note));
       t.items.forEach(x=>{ const row=el('div','hist-q');
         row.appendChild(el('div',null,`${x.cardId} ${x.cardName}・${x.layer===2?'基本版':'進階版'}　${x.reviewedHit!==''?x.reviewedHit+'（複查後）':x.hit} / ${x.total}`));
         if(x.missing) row.appendChild(el('div','hist-miss','漏掉：'+x.missing.split('\n').join('；')));
-        if(x.appealPoints) row.appendChild(el('div','hist-appeal', x.reply?'':'已申請複查第 '+x.appealPoints+' 點，等待回覆'));
+        if(x.appealPoints && !x.reply && x.reviewedHit==='') row.appendChild(el('div','hist-appeal','已申請複查第 '+x.appealPoints+' 點，等待老闆或店長回覆'));
+        else if(x.appealPoints && !x.reply) row.appendChild(el('div','hist-appeal','複查第 '+x.appealPoints+' 點已處理'));
         if(x.reply) row.appendChild(el('div','hist-reply','回覆：'+x.reply));
         it.appendChild(row); });
       list.appendChild(it); });
