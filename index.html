@@ -265,7 +265,7 @@ td.code{font-family:var(--f-code);font-weight:700;white-space:nowrap}
 .hist-appeal{margin-top:4px;color:var(--muted)}
 .hist-reply{margin-top:4px;background:var(--t2);border-radius:8px;padding:6px 10px}
 .hist-item .muted{padding:0}
-@media (max-width:520px){.kv{grid-template-columns:1fr;gap:0}.modes a{padding:6px 12px}}
+@media (max-width:520px){.kv{grid-template-columns:1fr;gap:0}.modes a{padding:6px 10px}}
 .seg-bar{display:flex;gap:3px;background:transparent;height:8px}
 .seg-bar i{display:block;height:100%;border-radius:3px;background:var(--line);width:auto;flex-basis:0}
 .seg-bar i.done{background:var(--must)}
@@ -334,6 +334,7 @@ td.code{font-family:var(--f-code);font-weight:700;white-space:nowrap}
     <a href="#read" id="m-read">閱讀</a>
     <a href="#practice" id="m-practice">練習</a>
     <a href="#speak" id="m-speak">口說</a>
+    <a href="#exam" id="m-exam">測驗</a>
   </nav>
   <div class="who"><span id="who-name"></span><button type="button" id="logout-btn">登出</button></div>
 </div>
@@ -481,7 +482,7 @@ function buildLine(){
   const bar = document.getElementById('lines-bar'), inner = document.getElementById('lines-in');
   bar.hidden = DATA.lines.length < 2; inner.textContent='';
   DATA.lines.forEach(l=>{ const b=el('button',null,l.name); b.type='button'; b.setAttribute('aria-pressed',String(l.id===LINE));
-    b.onclick=()=>{ LINE=l.id; ls.set('line_'+S.user.code,LINE); track('switch_line',null,l.id); buildLine(); P=null; if(TS.phase==='ready'||TS.phase==='rec') abortTest('切換商品線'); if(TS.phase==='history') TS.phase='intro'; location.hash = currentMode==='practice'?'#practice':currentMode==='speak'?'#speak':'#read'; route(); };
+    b.onclick=()=>{ LINE=l.id; ls.set('line_'+S.user.code,LINE); track('switch_line',null,l.id); buildLine(); P=null; if(TS.phase==='ready'||TS.phase==='rec') abortTest('切換商品線'); if(TS.phase==='history') TS.phase='intro'; location.hash = currentMode==='practice'?'#practice':currentMode==='speak'?'#speak':currentMode==='exam'?'#exam':'#read'; route(); };
     inner.appendChild(b); });
 }
 
@@ -745,11 +746,14 @@ function pickQuestions(ids, target, pool){
 }
 function sumN(qs){ return qs.reduce((a,q)=>a+q.n,0); }
 
+/* 「口說」頁放練習測驗，「測驗」頁放正式測驗；兩頁共用同一套出題、錄音、判讀流程（TS） */
+function pageOf(mode){ return mode==='exam' ? 'exam' : 'speak'; }
+function testBusyElsewhere(){ return ['ready','rec','waiting','result'].includes(TS.phase) && pageOf(TS.mode)!==currentMode; }
 function renderSpeak(){
-  if(currentMode!=='speak') return;   // 判讀中切到閱讀或練習：背景繼續判讀，不搶畫面
+  if(currentMode!=='speak' && currentMode!=='exam') return;   // 判讀中切到閱讀或練習：背景繼續判讀，不搶畫面
   app.textContent='';
   const wrap = el('div','practice speak'); app.appendChild(wrap);
-  if(TS.phase==='intro') return speakIntro(wrap);
+  if(TS.phase==='intro' || testBusyElsewhere()) return currentMode==='exam' ? examIntro(wrap) : speakIntro(wrap);
   if(TS.phase==='history') return renderHistory(wrap);
   if(TS.phase==='ready' || TS.phase==='rec') return speakQuestion(wrap);
   if(TS.phase==='waiting') return speakWaiting(wrap);
@@ -758,7 +762,7 @@ function renderSpeak(){
 function speakIntro(wrap){
   const c = cfg();
   speakHistoryBtn(wrap);
-  examCard(wrap);
+  otherTestNotice(wrap);
   const range = getRange(), sel = new Set(range), all = speakCards();
   const rc = el('div','card range-card');
   const rh = el('div','bhead'); rh.appendChild(el('span',null,'出題範圍')); rc.appendChild(rh);
@@ -795,12 +799,20 @@ function speakIntro(wrap){
    `全部答完後，AI 會逐題判讀，最後顯示總分。判讀中可以先去閱讀或練習，回到「口說」就能看到成績，但不要登出或關閉網頁。`].forEach(t=>ul.appendChild(el('li',null,t)));
   card.appendChild(ul);
   card.appendChild(el('p','fhint','請在沒有客人的時候測驗，並對著平板正常音量說話。'));
-  const go = el('button','rec-btn','開始測驗'); go.type='button'; go.onclick=startTest;
+  const go = el('button','rec-btn','開始測驗'); go.type='button'; go.onclick=startTest; go.disabled = TS.phase==='waiting';
   const box = el('div','rec-area'); box.appendChild(go); card.appendChild(box);
   if(TS.error && TS.errorFor!=='exam'){ card.appendChild(el('p','err',TS.error)); TS.error=null; }
   wrap.appendChild(card);
 }
 /* 正式測驗入口：不能選範圍，所有商品線、所有有要點的卡片一起出題；每天限定次數，開始就算一次 */
+function examIntro(wrap){ speakHistoryBtn(wrap); otherTestNotice(wrap); examCard(wrap); }
+/* 另一頁的測驗還在判讀或剛出結果：提醒到那一頁看，判讀中先不能開始新的測驗 */
+function otherTestNotice(wrap){
+  if(!testBusyElsewhere()) return;
+  const other = pageOf(TS.mode)==='exam' ? ['測驗','正式測驗'] : ['口說','練習測驗'];
+  const p = el('p','info', TS.phase==='waiting' ? `${other[1]}還在 AI 判讀中，完成後請到上方「${other[0]}」看成績；判讀完成前不能開始新的測驗。` : `剛才的${other[1]}成績在上方「${other[0]}」。`);
+  p.style.marginBottom='14px'; wrap.appendChild(p);
+}
 function examTarget(){ const c=cfg(); return c.examTargetPoints || c.targetPoints; }
 function examCards(){ return ALL.filter(c=>cardPoints(c)>0); }
 function examLeft(){ const c=cfg(); return c.examDailyLimit ? Math.max(0, c.examDailyLimit-(c.examUsedToday||0)) : Infinity; }
@@ -817,7 +829,7 @@ function examCard(wrap){
   card.appendChild(ul);
   if(c.examDailyLimit){ const q=el('p','exam-quota'); q.append('今天還可以考 '); q.appendChild(el('b',null,String(left))); q.append(` / ${c.examDailyLimit} 次`); card.appendChild(q); }
   const go = el('button','rec-btn','開始正式測驗'); go.type='button'; go.onclick=startExam;
-  go.disabled = !cs.length || left<=0;
+  go.disabled = !cs.length || left<=0 || TS.phase==='waiting';
   const box = el('div','rec-area'); box.appendChild(go); card.appendChild(box);
   if(!cs.length) card.appendChild(el('p','muted','目前還沒有可以出題的卡片。'));
   else if(left<=0) card.appendChild(el('p','muted','今天的正式測驗次數已經用完，明天再來；今天可以先用下方的練習測驗。'));
@@ -851,7 +863,7 @@ async function startExam(){
   track('exam_start', null, {questions: TS.questions.length, points: TS.target, used: r.used});
   nextQuestion();
 }
-/* 「我的測驗紀錄」入口：放在口說頁最上方，一進來就看得到 */
+/* 「我的測驗紀錄」入口：放在口說頁與測驗頁最上方，一進來就看得到 */
 function speakHistoryBtn(wrap){
   const bar = el('div','speak-top'); const h=el('button','hist-btn','我的測驗紀錄・複查結果'); h.type='button';
   h.onclick=()=>{ TS.phase='history'; renderSpeak(); window.scrollTo(0,0); }; bar.appendChild(h); wrap.appendChild(bar);
@@ -933,7 +945,7 @@ function interruptTest(reason){
   abortTest(reason);
   TS.error = '測驗中偵測到頁面被切換或被覆蓋，本次測驗已中止'+(TS.mode==='exam'?'（這一次正式測驗已計入次數）。':'，請重新開始。');
   TS.errorFor = TS.mode==='exam' ? 'exam' : null;
-  if(currentMode==='speak') renderSpeak();
+  renderSpeak();
 }
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') interruptTest('頁面被隱藏'); });
 addEventListener('blur', ()=>interruptTest('頁面被覆蓋'));
@@ -984,7 +996,7 @@ function finishTest(){
 function speakWaiting(wrap){
   const settled = TS.questions.filter(q=>q.status==='done'||q.status==='error').length;
   const card = el('div','card speak-card'); const area=el('div','rec-area');
-  area.appendChild(el('div','spinner')); area.appendChild(el('p','fhint',`AI 判讀中…已完成 ${settled} / ${TS.questions.length} 題`)); area.appendChild(el('p','muted','可以先去「閱讀」或「練習」，判讀會在背景繼續；請不要登出或關閉網頁。'));
+  area.appendChild(el('div','spinner')); area.appendChild(el('p','fhint',`AI 判讀中…已完成 ${settled} / ${TS.questions.length} 題`)); area.appendChild(el('p','muted',`可以先去「閱讀」或「練習」，判讀會在背景繼續，回到「${currentMode==='exam'?'測驗':'口說'}」就能看到成績；請不要登出或關閉網頁。`));
   card.appendChild(area); wrap.appendChild(card);
 }
 async function checkAllDone(){
@@ -1058,7 +1070,7 @@ function speakResult(wrap){
   const ap = el('div','card appeal-box');
   ap.appendChild(el('div','bhead')).appendChild(el('span',null,'送出複查'));
   const ta = document.createElement('textarea'); ta.id='appeal-text'; ta.rows=2; ta.placeholder='補充說明（可不填）'; ta.disabled=!!TS.appealSent; ap.appendChild(ta);
-  const msg = el('p','info', TS.appealSent?'已送出複查。老闆或店長回覆後，可以在口說頁最上方的「我的測驗紀錄・複查結果」看到。':''); msg.hidden=!TS.appealSent;
+  const msg = el('p','info', TS.appealSent?'已送出複查。老闆或店長回覆後，可以在「口說」或「測驗」頁最上方的「我的測驗紀錄・複查結果」看到。':''); msg.hidden=!TS.appealSent;
   const send = el('button','primary','送出勾選的複查'); send.type='button'; send.disabled=!!TS.appealSent;
   send.onclick=async()=>{
     const checks=[...document.querySelectorAll('.appeal-chk input:checked')];
@@ -1120,13 +1132,15 @@ let currentMode='read';
 function route(){
   if(!S || !DATA) return;
   const h = location.hash.slice(1);
-  if(currentMode==='speak' && h!=='speak' && (TS.phase==='ready'||TS.phase==='rec')) abortTest('離開口說頁面');
+  if((currentMode==='speak'||currentMode==='exam') && h!==currentMode && (TS.phase==='ready'||TS.phase==='rec')) abortTest(currentMode==='exam'?'離開測驗頁面':'離開口說頁面');
   if(h==='practice'){ currentMode='practice'; renderPractice(); }
-  else if(h==='speak'){ currentMode='speak'; document.onkeydown=null; renderSpeak(); }
+  else if(h==='speak'){ currentMode='speak'; document.onkeydown=null; if(TS.phase==='history') TS.phase='intro'; renderSpeak(); }
+  else if(h==='exam'){ currentMode='exam'; document.onkeydown=null; if(TS.phase==='history') TS.phase='intro'; renderSpeak(); }
   else { currentMode='read'; document.onkeydown=null; renderRead(BY[h]||h==='rules'?h:(h==='intro'?'intro':null)); }
   document.getElementById('m-read').setAttribute('aria-current', currentMode==='read'?'page':'false');
   document.getElementById('m-practice').setAttribute('aria-current', currentMode==='practice'?'page':'false');
   document.getElementById('m-speak').setAttribute('aria-current', currentMode==='speak'?'page':'false');
+  document.getElementById('m-exam').setAttribute('aria-current', currentMode==='exam'?'page':'false');
   window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);
