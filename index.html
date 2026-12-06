@@ -316,6 +316,13 @@ td.code{font-family:var(--f-code);font-weight:700;white-space:nowrap}
 .hist-badge.wait{background:var(--t4);color:#8A5A00}
 .hist-badge.done{background:var(--t2);color:var(--must)}
 .hist-q{margin-top:8px;padding-left:10px;border-left:3px solid var(--line)}
+/* 正式測驗 */
+.exam-card{cursor:default;min-height:0;margin-bottom:14px;border:2px solid #B3261E}
+.exam-card .bhead{border-bottom-color:#B3261E}
+.exam-tag{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:1px 10px;background:#B3261E;color:#fff;white-space:nowrap;vertical-align:middle}
+.exam-quota{margin:6px 0 0;font-size:15px;font-weight:700}
+.exam-quota b{font-family:var(--f-code);color:#B3261E;font-size:20px}
+.rec-btn:disabled{opacity:.45;cursor:default}
 @media (prefers-reduced-motion:reduce){.timebar i{transition:none}}
 
 </style>
@@ -356,6 +363,7 @@ let S = null;          // {session, user, device, idleMinutes, exp}
 let DATA = null;       // 內容
 let LINE = null;       // 目前商品線 id
 let CARDS = [], BY = {}, CATS = {};
+let ALL = [], ALLBY = {};   // 所有商品線的卡片（正式測驗用）
 
 /* ---------------- 動作紀錄 ---------------- */
 let queue = [];
@@ -456,7 +464,7 @@ async function loadContent(){
   const prefLine = ls.get('line_'+S.user.code, null);
   LINE = (DATA.lines.find(l=>l.id===prefLine)||DATA.lines[0]||{}).id || null;
   const pend = ls.get(QKEY(), null); if(pend && pend.session===S.session && pend.events) queue = pend.events;
-  buildLine();
+  buildLine(); buildAll();
   document.getElementById('topbar').hidden=false;
   document.getElementById('who-name').textContent = S.user.name || S.user.code;
   route();
@@ -475,6 +483,15 @@ function buildLine(){
   DATA.lines.forEach(l=>{ const b=el('button',null,l.name); b.type='button'; b.setAttribute('aria-pressed',String(l.id===LINE));
     b.onclick=()=>{ LINE=l.id; ls.set('line_'+S.user.code,LINE); track('switch_line',null,l.id); buildLine(); P=null; if(TS.phase==='ready'||TS.phase==='rec') abortTest('切換商品線'); if(TS.phase==='history') TS.phase='intro'; location.hash = currentMode==='practice'?'#practice':currentMode==='speak'?'#speak':'#read'; route(); };
     inner.appendChild(b); });
+}
+
+/* 正式測驗不分商品線：另外做一份所有卡片（含各層內容），不影響目前商品線的 CARDS */
+function buildAll(){
+  const catOrder = id => (CATS[id]||{order:99}).order;
+  ALL = DATA.cards.map(c=>({id:c.id, lines:c.lines, cat:c.cat, name:c.name, stage:c.stage, order:c.order, layers:{}}))
+    .sort((a,b)=>catOrder(a.cat)-catOrder(b.cat)||a.order-b.order);
+  ALLBY = {}; ALL.forEach(c=>{ ALLBY[c.id]=c; });
+  DATA.layers.forEach(L=>{ const c=ALLBY[L.cardId]; if(!c) return; (c.layers[L.layer] ||= []).push(L); });
 }
 
 /* ---------------- 共用：一層內容 ---------------- */
@@ -692,16 +709,16 @@ function rangeLabel(ids){
   if(ids.length && same(c=>c.stage<=2)) return '階段1-2';
   return ids.join(',');
 }
-function speakItems(ids){
+function speakItems(ids, pool){
   const pc = DATA.pointCounts || {}, set = new Set(ids);
   const out = [];
-  CARDS.filter(c=>set.has(c.id)).forEach(c=>{ [2,3].forEach(L=>{ const n=(pc[c.id]||{})[L]||0; if(n>0) out.push({card:c, layer:L, n}); }); });
+  (pool||CARDS).filter(c=>set.has(c.id)).forEach(c=>{ [2,3].forEach(L=>{ const n=(pc[c.id]||{})[L]||0; if(n>0) out.push({card:c, layer:L, n}); }); });
   return out;
 }
 function shuffleArr(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 /* 隨機挑題，讓要點數加總剛好等於目標；先試「同一張卡只出一次」 */
-function pickQuestions(ids, target){
-  const items = speakItems(ids);
+function pickQuestions(ids, target, pool){
+  const items = speakItems(ids, pool);
   function search(distinct){
     for(let attempt=0; attempt<40; attempt++){
       const list = shuffleArr(items.slice()); let nodes=0, found=null;
@@ -741,6 +758,7 @@ function renderSpeak(){
 function speakIntro(wrap){
   const c = cfg();
   speakHistoryBtn(wrap);
+  examCard(wrap);
   const range = getRange(), sel = new Set(range), all = speakCards();
   const rc = el('div','card range-card');
   const rh = el('div','bhead'); rh.appendChild(el('span',null,'出題範圍')); rc.appendChild(rh);
@@ -766,7 +784,7 @@ function speakIntro(wrap){
   rc.appendChild(el('p','range-sum', range.length ? `已選 ${range.length} 張卡，範圍內共 ${pts} 個要點；這次考 ${Math.min(pts,c.targetPoints)} 個。` : '還沒有選擇範圍。'));
   wrap.appendChild(rc);
   const card = el('div','card intro-card');
-  card.appendChild(el('div','bhead')).appendChild(el('span',null,'口說測驗'));
+  card.appendChild(el('div','bhead')).appendChild(el('span',null,'練習測驗（自選範圍）'));
   if(!range.length){ card.appendChild(el('p','muted','請先在上方勾選要測驗的卡片。')); wrap.appendChild(card); return; }
   const ul = el('ul','rules-list');
   [`從你選的範圍隨機出題，題目的要點數加起來共 ${c.targetPoints} 個；範圍內不到 ${c.targetPoints} 個就全部考。`,
@@ -779,8 +797,59 @@ function speakIntro(wrap){
   card.appendChild(el('p','fhint','請在沒有客人的時候測驗，並對著平板正常音量說話。'));
   const go = el('button','rec-btn','開始測驗'); go.type='button'; go.onclick=startTest;
   const box = el('div','rec-area'); box.appendChild(go); card.appendChild(box);
-  if(TS.error){ card.appendChild(el('p','err',TS.error)); TS.error=null; }
+  if(TS.error && TS.errorFor!=='exam'){ card.appendChild(el('p','err',TS.error)); TS.error=null; }
   wrap.appendChild(card);
+}
+/* 正式測驗入口：不能選範圍，所有商品線、所有有要點的卡片一起出題；每天限定次數，開始就算一次 */
+function examTarget(){ const c=cfg(); return c.examTargetPoints || c.targetPoints; }
+function examCards(){ return ALL.filter(c=>cardPoints(c)>0); }
+function examLeft(){ const c=cfg(); return c.examDailyLimit ? Math.max(0, c.examDailyLimit-(c.examUsedToday||0)) : Infinity; }
+function examCard(wrap){
+  const c = cfg(), cs = examCards(), left = examLeft();
+  const pts = cs.reduce((a,x)=>a+cardPoints(x),0);
+  const card = el('div','card exam-card');
+  const h = el('div','bhead'); h.appendChild(el('span',null,'正式測驗')); h.appendChild(el('span','exam-tag','全部範圍')); card.appendChild(h);
+  const ul = el('ul','rules-list');
+  [`不能選範圍：從所有商品線、全部 ${cs.length} 張卡（共 ${pts} 個要點）隨機出題，題目的要點數加起來共 ${Math.min(pts,examTarget())} 個。`,
+   `題目、限時、錄音與判讀方式都和練習測驗一樣；成績會標記為「正式」，老闆和店長會看這份成績。`,
+   c.examDailyLimit ? `每人每天最多 ${c.examDailyLimit} 次。按下開始就算一次，中途中止、放棄或沒考完也算。` : `不限次數。`,
+   `測驗中不能切到別的 App 或分頁、不能拉下通知列，否則測驗中止，而且這一次照樣算。`].forEach(t=>ul.appendChild(el('li',null,t)));
+  card.appendChild(ul);
+  if(c.examDailyLimit){ const q=el('p','exam-quota'); q.append('今天還可以考 '); q.appendChild(el('b',null,String(left))); q.append(` / ${c.examDailyLimit} 次`); card.appendChild(q); }
+  const go = el('button','rec-btn','開始正式測驗'); go.type='button'; go.onclick=startExam;
+  go.disabled = !cs.length || left<=0;
+  const box = el('div','rec-area'); box.appendChild(go); card.appendChild(box);
+  if(!cs.length) card.appendChild(el('p','muted','目前還沒有可以出題的卡片。'));
+  else if(left<=0) card.appendChild(el('p','muted','今天的正式測驗次數已經用完，明天再來；今天可以先用下方的練習測驗。'));
+  if(TS.error && TS.errorFor==='exam'){ card.appendChild(el('p','err',TS.error)); TS.error=null; TS.errorFor=null; }
+  wrap.appendChild(card);
+}
+async function startExam(){
+  const c = cfg(), left = examLeft();
+  if(left<=0) return;
+  const msg = c.examDailyLimit ? `今天還可以考 ${left} 次。\n按下確定就開始正式測驗，並算一次（中途中止也算）。\n請確認現在沒有客人、環境安靜。` : '確定開始正式測驗？';
+  if(!confirm(msg)) return;
+  const fail = m=>{ if(TS.stream){ TS.stream.getTracks().forEach(t=>t.stop()); TS.stream=null; } TS.error=m; TS.errorFor='exam'; renderSpeak(); };
+  if(!navigator.mediaDevices || !window.MediaRecorder) return fail('這台裝置的瀏覽器不支援錄音，請改用 Chrome。');
+  // 先確認麥克風可以用，才向伺服器登記這一次，避免因為麥克風問題白白用掉次數
+  try{ TS.stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }
+  catch(e){ return fail(e && e.name==='NotAllowedError' ? '沒有麥克風權限。請點網址列左邊的圖示，把「麥克風」改成允許，再重新整理頁面。' : '找不到麥克風，請確認裝置後再試。'); }
+  let r; try{ r = await api('examStart',{session:S.session}); }catch(e){ return fail('連不上伺服器，請確認網路後再試。'); }
+  if(!r.ok){
+    if(r.error==='session_expired'){ if(TS.stream){ TS.stream.getTracks().forEach(t=>t.stop()); TS.stream=null; } expire(); return; }
+    if(r.error==='exam_limit'){ c.examUsedToday = r.used; return fail(`今天的正式測驗已經考了 ${r.used} 次，達到每天 ${r.limit} 次的上限。`); }
+    return fail('無法開始正式測驗，請稍後再試。');
+  }
+  c.examUsedToday = r.used;
+  const ids = examCards().map(x=>x.id);
+  TS.mode = 'exam';
+  TS.rangeLabel = '全部';
+  TS.questions = pickQuestions(ids, r.targetPoints || examTarget(), ALL);
+  TS.target = sumN(TS.questions);
+  TS.testId = r.testId;
+  TS.qi = 0; TS.appealSent = false; TS.armedAt = Date.now();
+  track('exam_start', null, {questions: TS.questions.length, points: TS.target, used: r.used});
+  nextQuestion();
 }
 /* 「我的測驗紀錄」入口：放在口說頁最上方，一進來就看得到 */
 function speakHistoryBtn(wrap){
@@ -788,12 +857,14 @@ function speakHistoryBtn(wrap){
   h.onclick=()=>{ TS.phase='history'; renderSpeak(); window.scrollTo(0,0); }; bar.appendChild(h); wrap.appendChild(bar);
 }
 async function startTest(){
+  TS.errorFor = null;
   if(!navigator.mediaDevices || !window.MediaRecorder){ TS.error='這台裝置的瀏覽器不支援錄音，請改用 Chrome。'; renderSpeak(); return; }
   try{ TS.stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }
   catch(e){ TS.error = e && e.name==='NotAllowedError' ? '沒有麥克風權限。請點網址列左邊的圖示，把「麥克風」改成允許，再重新整理頁面。' : '找不到麥克風，請確認裝置後再試。'; renderSpeak(); return; }
   const c = cfg();
   const range = getRange();
   if(!range.length){ TS.stream.getTracks().forEach(t=>t.stop()); TS.stream=null; TS.error='請先勾選出題範圍。'; renderSpeak(); return; }
+  TS.mode = 'practice';
   TS.rangeLabel = rangeLabel(range);
   TS.questions = pickQuestions(range, c.targetPoints);
   TS.target = sumN(TS.questions);
@@ -834,7 +905,7 @@ async function sendEval(q){
   q.status='sending';
   try{
     const b64 = q.blob.size ? await new Promise((ok,bad)=>{ const fr=new FileReader(); fr.onload=()=>ok(String(fr.result).split(',')[1]||''); fr.onerror=bad; fr.readAsDataURL(q.blob); }) : '';
-    const r = await api('speechEval',{session:S.session, testId:TS.testId, qIndex:q.idx, cardId:q.card.id, layer:q.layer, audio:b64, mimeType:q.blob.type, durationSec:q.dur, limitSec:q.limit});
+    const r = await api('speechEval',{session:S.session, testId:TS.testId, qIndex:q.idx, cardId:q.card.id, layer:q.layer, mode:TS.mode, audio:b64, mimeType:q.blob.type, durationSec:q.dur, limitSec:q.limit});
     if(r.ok){ q.status='done'; q.record=r.record; }
     else if(r.error==='session_expired'){ q.status='error'; q.err='登入已過期'; }
     else { q.status='error'; q.err = r.error==='ai_error' ? 'AI 判讀暫時失敗' : '判讀失敗'; }
@@ -847,7 +918,7 @@ function abortTest(reason){
   if(active && reason && TS.testId){
     const where = `（第 ${TS.qi+1} / ${TS.questions.length} 題）`;
     track('speech_test_abort', TS.testId, reason+where);
-    api('speechTestDone',{session:S.session, testId:TS.testId, stage:TS.rangeLabel, missed:0, interrupted: reason+where}).catch(()=>{});
+    api('speechTestDone',{session:S.session, testId:TS.testId, stage:TS.rangeLabel, mode:TS.mode, missed:0, interrupted: reason+where}).catch(()=>{});
   }
   clearInterval(TS.tick);
   if(TS.rec){ try{ TS.rec.mr.onstop=null; TS.rec.mr.stop(); }catch(e){} TS.rec=null; }
@@ -858,8 +929,10 @@ function abortTest(reason){
 function interruptTest(reason){
   if(TS.phase!=='ready' && TS.phase!=='rec') return;
   if(Date.now() - (TS.armedAt||0) < 1500) return;   // 剛按開始時麥克風權限視窗造成的失焦不算
+  if(TS.confirming) return;                          // 「放棄正式測驗？」確認視窗造成的失焦不算
   abortTest(reason);
-  TS.error = '測驗中偵測到頁面被切換或被覆蓋，本次測驗已中止，請重新開始。';
+  TS.error = '測驗中偵測到頁面被切換或被覆蓋，本次測驗已中止'+(TS.mode==='exam'?'（這一次正式測驗已計入次數）。':'，請重新開始。');
+  TS.errorFor = TS.mode==='exam' ? 'exam' : null;
   if(currentMode==='speak') renderSpeak();
 }
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') interruptTest('頁面被隱藏'); });
@@ -869,7 +942,10 @@ function speakQuestion(wrap){
   const q = TS.questions[TS.qi];
   const doneN = sumN(TS.questions.slice(0,TS.qi));
   const pr = el('div','progress'); pr.appendChild(el('span',null,`第 ${q.idx} / ${TS.questions.length} 題・已完成 ${doneN} / ${TS.target} 個要點`));
-  const quit = el('button','reset','放棄測驗'); quit.type='button'; quit.onclick=()=>{ abortTest('自行放棄'); renderSpeak(); }; pr.appendChild(quit);
+  const quit = el('button','reset','放棄測驗'); quit.type='button'; quit.onclick=()=>{
+    if(TS.mode==='exam'){ TS.confirming=true; const yes=confirm('放棄這次正式測驗？放棄後這一次仍然算在今天的次數裡。'); TS.confirming=false; TS.armedAt=Date.now(); if(!yes) return; }
+    abortTest('自行放棄'); renderSpeak(); }; pr.appendChild(quit);
+  if(TS.mode==='exam'){ const t=el('span','exam-tag','正式測驗'); pr.firstChild.prepend(t, ' '); }
   wrap.appendChild(pr);
   const bar = el('div','bar seg-bar');
   TS.questions.forEach((x,i)=>{ const s=el('i', i<TS.qi?'done':i===TS.qi?'now':''); s.style.flexGrow = x.n; bar.appendChild(s); });
@@ -920,13 +996,14 @@ async function checkAllDone(){
 }
 async function submitTest(){
   const missed = TS.questions.filter(q=>q.status==='error').length;
-  try{ await api('speechTestDone',{session:S.session, testId:TS.testId, stage:TS.rangeLabel, missed}); }catch(e){}
+  try{ await api('speechTestDone',{session:S.session, testId:TS.testId, stage:TS.rangeLabel, mode:TS.mode, missed}); }catch(e){}
 }
 function speakResult(wrap){
   const qs = TS.questions;
   const hit = qs.reduce((a,q)=>a+(q.record?q.record.hit:0),0);
   const total = TS.target;
   const head = el('div','card result-head');
+  if(TS.mode==='exam') head.appendChild(el('span','exam-tag','正式測驗成績'));
   const sc = el('div','score'+(hit===total?' full':'')); sc.appendChild(el('span','score-n',hit+' / '+total)); sc.appendChild(el('span','score-t',`個要點・${total?Math.round(hit/total*100):0}%`)); head.appendChild(sc);
   const errs = qs.filter(q=>q.status==='error');
   if(errs.length) head.appendChild(el('p','err',`有 ${errs.length} 題判讀失敗，總分還沒算進去，請按該題的「重新判讀」。`));
@@ -995,8 +1072,10 @@ function speakResult(wrap){
   ap.appendChild(send); ap.appendChild(msg); wrap.appendChild(ap);
   const acts = el('div','actions');
   const again = el('button','again','回到測驗首頁'); again.type='button'; again.onclick=()=>{ TS.phase='intro'; renderSpeak(); };
-  const re = el('button','ok','再測一次'); re.type='button'; re.onclick=()=>{ TS.phase='intro'; startTest(); };
-  acts.appendChild(again); acts.appendChild(re); wrap.appendChild(acts);
+  if(TS.mode==='exam'){ acts.className='actions one'; acts.appendChild(again); }
+  else { const re = el('button','ok','再測一次'); re.type='button'; re.onclick=()=>{ TS.phase='intro'; startTest(); };
+    acts.appendChild(again); acts.appendChild(re); }
+  wrap.appendChild(acts);
   const acts2 = el('div','actions one'); const hb = el('button','again','我的測驗紀錄・複查結果'); hb.type='button';
   hb.onclick=()=>{ TS.phase='history'; renderSpeak(); window.scrollTo(0,0); }; acts2.appendChild(hb); wrap.appendChild(acts2);
 }
@@ -1013,7 +1092,10 @@ async function renderHistory(wrap){
       const pending = t.items.some(x=>x.appealPoints && !x.reply && x.reviewedHit==='');
       const replied = !!t.note || t.items.some(x=>x.reply || x.reviewedHit!=='');
       if(ti===0 || pending || replied) it.open = true;
-      sm.appendChild(el('span',null,t.time + (t.stage ? '・範圍 '+(t.stage.length>24?t.stage.slice(0,24)+'…':t.stage) : '')));
+      const lab = el('span'); if(t.mode==='正式'){ lab.appendChild(el('span','exam-tag','正式')); lab.append(' '); }
+      lab.append(t.time + (t.mode==='正式' ? '' : t.stage ? '・範圍 '+(t.stage.length>24?t.stage.slice(0,24)+'…':t.stage) : ''));
+      sm.appendChild(lab);
+      if(t.status==='進行中'){ sm.appendChild(el('b','hist-score','未完成')); it.appendChild(sm); it.appendChild(el('div','hist-miss','測驗沒有正常結束（例如網頁被關閉），或還在判讀中。')); list.appendChild(it); return; }
       if(t.status && t.status!=='完成'){ sm.appendChild(el('b','hist-score',t.status.indexOf('自行放棄')>=0?'已放棄':'已中止')); it.appendChild(sm); it.appendChild(el('div','hist-miss',t.status)); list.appendChild(it); return; }
       const fin = t.reviewedHit!==''?t.reviewedHit:t.hit;
       const right = el('span','hist-right');
