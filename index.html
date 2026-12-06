@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>商品特性介紹教材 BETA</title>
+<title>店內知識系統 BETA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap">
@@ -183,10 +183,6 @@ td.code{font-family:var(--f-code);font-weight:700;white-space:nowrap}
 
 .who{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
 .who button{border:1px solid var(--line-strong);background:transparent;border-radius:999px;padding:3px 12px;cursor:pointer;font-size:13.5px}
-.lines-bar{border-top:1px solid var(--line)}
-.lines-in{max-width:1080px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.lines-in button{border:1px solid var(--line-strong);background:var(--surface);border-radius:999px;padding:3px 14px;font-size:14px;cursor:pointer;white-space:nowrap}
-.lines-in button[aria-pressed="true"]{background:var(--must);border-color:var(--must);color:var(--surface)}
 .gate{max-width:380px;margin:8vh auto 0;display:grid;gap:10px}
 .gate-brand{font-size:13px;font-weight:700;color:var(--must);letter-spacing:.08em}
 .gate h1{font-size:26px;font-weight:900;margin:0;line-height:1.3;text-wrap:balance}
@@ -316,6 +312,28 @@ td.code{font-family:var(--f-code);font-weight:700;white-space:nowrap}
 .hist-badge.wait{background:var(--t4);color:#8A5A00}
 .hist-badge.done{background:var(--t2);color:var(--must)}
 .hist-q{margin-top:8px;padding-left:10px;border-left:3px solid var(--line)}
+/* 首頁：店內知識系統的入口，一個主題一張卡 */
+.brand-link{color:inherit;text-decoration:none}
+.home{max-width:760px;margin:0 auto}
+.home-hello{margin:4px 0 22px}
+.home-store{font-size:13px;font-weight:700;color:var(--must);letter-spacing:.06em}
+.home-hello h1{font-size:28px;font-weight:900;line-height:1.3;margin:4px 0 2px;text-wrap:balance}
+.home-hello p{margin:0;color:var(--muted)}
+.topic{background:var(--surface);border:1px solid var(--line-strong);border-radius:16px;padding:22px 24px;box-shadow:0 10px 24px -18px rgba(0,0,0,.45)}
+.topic+.topic{margin-top:14px}
+.topic-eyebrow{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.06em}
+.topic h2{font-size:30px;font-weight:900;line-height:1.2;margin:4px 0 6px;text-wrap:balance}
+.topic-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.topic-go{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.topic-go a{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink);border:1px solid var(--line-strong);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.topic-go a b{font-size:18px}
+.topic-go a span{font-size:13px;color:var(--muted);line-height:1.45}
+.topic-go a:hover{border-color:var(--ink)}
+.topic-go a.go-exam{border-color:#B3261E}
+.topic-go a.go-exam b{color:#B3261E}
+.topic-soon{margin-top:14px;border:1.5px dashed var(--line-strong);border-radius:16px;padding:16px 20px;color:var(--muted)}
+.topic-soon b{display:block;color:var(--ink)}
+@media (max-width:620px){.topic{padding:18px 16px}.topic h2{font-size:26px}.topic-go{grid-template-columns:1fr 1fr}}
 /* 正式測驗 */
 .exam-card{cursor:default;min-height:0;margin-bottom:14px;border:2px solid #B3261E}
 .exam-card .bhead{border-bottom-color:#B3261E}
@@ -329,8 +347,9 @@ td.code{font-family:var(--f-code);font-weight:700;white-space:nowrap}
 </head>
 <body>
 <header class="top" id="topbar" hidden><div class="top-in">
-  <div class="brand">商品特性介紹教材<span class="beta">BETA</span><small id="line-name"></small></div>
-  <nav class="modes" aria-label="模式">
+  <div class="brand"><a href="#home" class="brand-link">店內知識系統</a><span class="beta">BETA</span><small id="line-name"></small></div>
+  <nav class="modes" id="modes" aria-label="模式">
+    <a href="#home" id="m-home">首頁</a>
     <a href="#read" id="m-read">閱讀</a>
     <a href="#practice" id="m-practice">練習</a>
     <a href="#speak" id="m-speak">口說</a>
@@ -338,7 +357,6 @@ td.code{font-family:var(--f-code);font-weight:700;white-space:nowrap}
   </nav>
   <div class="who"><span id="who-name"></span><button type="button" id="logout-btn">登出</button></div>
 </div>
-<div class="lines-bar" id="lines-bar" hidden><div class="lines-in" id="lines-in"></div></div>
 </header>
 <main id="app"></main>
 
@@ -364,7 +382,6 @@ let S = null;          // {session, user, device, idleMinutes, exp}
 let DATA = null;       // 內容
 let LINE = null;       // 目前商品線 id
 let CARDS = [], BY = {}, CATS = {};
-let ALL = [], ALLBY = {};   // 所有商品線的卡片（正式測驗用）
 
 /* ---------------- 動作紀錄 ---------------- */
 let queue = [];
@@ -412,7 +429,7 @@ function gate(title, sub){
   document.getElementById('topbar').hidden = true;
   app.textContent='';
   const w = el('div','gate');
-  w.appendChild(el('div','gate-brand','真田騎士用品'));
+  w.appendChild(el('div','gate-brand','戴上安全帽／真田騎士用品'));
   w.appendChild(el('h1',null,title));
   if(sub) w.appendChild(el('p','gate-sub',sub));
   app.appendChild(w); return w;
@@ -437,7 +454,7 @@ function showRegister(msg){
 }
 function showLogin(msg){
   const dev = ls.get(DEVICE_INFO_KEY,null);
-  const w = gate('商品特性介紹教材 BETA', dev ? `${dev.label||'門市裝置'}・請用自己的人員代碼登入` : '請用自己的人員代碼登入');
+  const w = gate('店內知識系統 BETA', dev ? `${dev.label||'門市裝置'}・請用自己的人員代碼登入` : '請用自己的人員代碼登入');
   const form=el('form','gate-form');
   const [f1,code]=field('login-code','人員代碼','text',{autocapitalize:'characters'});
   const [f2,pw]=field('login-pw','密碼','password',{inputMode:'numeric'});
@@ -448,7 +465,7 @@ function showLogin(msg){
     if(!code.value.trim()||!pw.value){err.textContent='請輸入人員代碼和密碼。';err.hidden=false;return;}
     b.disabled=true; b.textContent='登入中…';
     try{ const r=await api('login',{deviceToken:ls.get(DEVICE_KEY,''), code:code.value, password:pw.value});
-      if(r.ok){ S={session:r.session,user:r.user,device:r.device,idleMinutes:r.idleMinutes,exp:r.exp}; ss.set(SESSION_KEY,S); ls.set(DEVICE_INFO_KEY,r.device); lastActive=Date.now(); await loadContent(); return; }
+      if(r.ok){ S={session:r.session,user:r.user,device:r.device,idleMinutes:r.idleMinutes,exp:r.exp}; ss.set(SESSION_KEY,S); ls.set(DEVICE_INFO_KEY,r.device); lastActive=Date.now(); history.replaceState(null,'','#home'); await loadContent(); return; }
       if(r.error==='device_invalid'){ ls.del(DEVICE_KEY); ls.del(DEVICE_INFO_KEY); showRegister('這台裝置的登記已失效，請重新輸入裝置碼。'); return; }
       err.textContent = r.error==='login_failed' ? '人員代碼或密碼不正確。' : '登入失敗，請稍後再試。';
     }catch(e2){ err.textContent='連不上伺服器，請確認網路後再試。'; }
@@ -458,14 +475,14 @@ function showLogin(msg){
 
 /* ---------------- 載入內容 ---------------- */
 async function loadContent(){
-  gate('載入教材中…');
+  gate('載入中…');
   let r; try{ r = await api('content',{session:S.session}); }catch(e){ gate('連不上伺服器','請確認網路後重新整理頁面。'); return; }
   if(!r.ok){ expire(); return; }
   DATA = r;
   const prefLine = ls.get('line_'+S.user.code, null);
   LINE = (DATA.lines.find(l=>l.id===prefLine)||DATA.lines[0]||{}).id || null;
   const pend = ls.get(QKEY(), null); if(pend && pend.session===S.session && pend.events) queue = pend.events;
-  buildLine(); buildAll();
+  buildLine();
   document.getElementById('topbar').hidden=false;
   document.getElementById('who-name').textContent = S.user.name || S.user.code;
   route();
@@ -479,20 +496,15 @@ function buildLine(){
   DATA.layers.forEach(L=>{ const c=BY[L.cardId]; if(!c) return; (c.layers[L.layer] ||= []).push(L); });
   const line = DATA.lines.find(l=>l.id===LINE);
   document.getElementById('line-name').textContent = line ? line.name : '';
-  const bar = document.getElementById('lines-bar'), inner = document.getElementById('lines-in');
-  bar.hidden = DATA.lines.length < 2; inner.textContent='';
-  DATA.lines.forEach(l=>{ const b=el('button',null,l.name); b.type='button'; b.setAttribute('aria-pressed',String(l.id===LINE));
-    b.onclick=()=>{ LINE=l.id; ls.set('line_'+S.user.code,LINE); track('switch_line',null,l.id); buildLine(); P=null; if(TS.phase==='ready'||TS.phase==='rec') abortTest('切換商品線'); if(TS.phase==='history') TS.phase='intro'; location.hash = currentMode==='practice'?'#practice':currentMode==='speak'?'#speak':currentMode==='exam'?'#exam':'#read'; route(); };
-    inner.appendChild(b); });
 }
-
-/* 正式測驗不分商品線：另外做一份所有卡片（含各層內容），不影響目前商品線的 CARDS */
-function buildAll(){
-  const catOrder = id => (CATS[id]||{order:99}).order;
-  ALL = DATA.cards.map(c=>({id:c.id, lines:c.lines, cat:c.cat, name:c.name, stage:c.stage, order:c.order, layers:{}}))
-    .sort((a,b)=>catOrder(a.cat)-catOrder(b.cat)||a.order-b.order);
-  ALLBY = {}; ALL.forEach(c=>{ ALLBY[c.id]=c; });
-  DATA.layers.forEach(L=>{ const c=ALLBY[L.cardId]; if(!c) return; (c.layers[L.layer] ||= []).push(L); });
+/* 從首頁進入某個主題（商品線）的某個功能 */
+function openTopic(id, hash){
+  if(id!==LINE){
+    if(TS.phase==='ready'||TS.phase==='rec') abortTest('切換主題');
+    LINE=id; ls.set('line_'+S.user.code,LINE); track('switch_line',null,id); buildLine(); P=null;
+    if(TS.phase==='history') TS.phase='intro';
+  }
+  if(location.hash===hash) route(); else location.hash=hash;
 }
 
 /* ---------------- 共用：一層內容 ---------------- */
@@ -804,7 +816,7 @@ function speakIntro(wrap){
   if(TS.error && TS.errorFor!=='exam'){ card.appendChild(el('p','err',TS.error)); TS.error=null; }
   wrap.appendChild(card);
 }
-/* 正式測驗入口：不能選範圍，所有商品線、所有有要點的卡片一起出題；每天限定次數，開始就算一次 */
+/* 正式測驗入口：不能選範圍，目前主題（商品線）所有有要點的卡片一起出題；每個主題每天限定次數，開始就算一次 */
 function examIntro(wrap){ speakHistoryBtn(wrap); otherTestNotice(wrap); examCard(wrap); }
 /* 另一頁的測驗還在判讀或剛出結果：提醒到那一頁看，判讀中先不能開始新的測驗 */
 function otherTestNotice(wrap){
@@ -814,17 +826,20 @@ function otherTestNotice(wrap){
   p.style.marginBottom='14px'; wrap.appendChild(p);
 }
 function examTarget(){ const c=cfg(); return c.examTargetPoints || c.targetPoints; }
-function examCards(){ return ALL.filter(c=>cardPoints(c)>0); }
-function examLeft(){ const c=cfg(); return c.examDailyLimit ? Math.max(0, c.examDailyLimit-(c.examUsedToday||0)) : Infinity; }
+function examCards(){ return CARDS.filter(c=>cardPoints(c)>0); }
+function examUsed(lineId){ const c=cfg(); return c.examUsedByLine ? (c.examUsedByLine[lineId||LINE]||0) : (c.examUsedToday||0); }
+function setExamUsed(n){ const c=cfg(); if(c.examUsedByLine) c.examUsedByLine[LINE]=n; c.examUsedToday=n; }
+function examLeft(lineId){ const c=cfg(); return c.examDailyLimit ? Math.max(0, c.examDailyLimit-examUsed(lineId)) : Infinity; }
+function lineName(id){ const l=DATA.lines.find(x=>x.id===id); return l ? l.name : id; }
 function examCard(wrap){
   const c = cfg(), cs = examCards(), left = examLeft();
   const pts = cs.reduce((a,x)=>a+cardPoints(x),0);
   const card = el('div','card exam-card');
   const h = el('div','bhead'); h.appendChild(el('span',null,'正式測驗')); h.appendChild(el('span','exam-tag','全部範圍')); card.appendChild(h);
   const ul = el('ul','rules-list');
-  [`不能選範圍：從所有商品線、全部 ${cs.length} 張卡（共 ${pts} 個要點）隨機出題，題目的要點數加起來共 ${Math.min(pts,examTarget())} 個。`,
+  [`不能選範圍：從「${lineName(LINE)}」全部 ${cs.length} 張卡（共 ${pts} 個要點）隨機出題，題目的要點數加起來共 ${Math.min(pts,examTarget())} 個。`,
    `題目、限時、錄音與判讀方式都和練習測驗一樣；成績會標記為「正式」，老闆和店長會看這份成績。`,
-   c.examDailyLimit ? `每人每天最多 ${c.examDailyLimit} 次。按下開始就算一次，中途中止、放棄或沒考完也算。` : `不限次數。`,
+   c.examDailyLimit ? `每個主題每人每天最多 ${c.examDailyLimit} 次。按下開始就算一次，中途中止、放棄或沒考完也算。` : `不限次數。`,
    `測驗中不能切到別的 App 或分頁、不能拉下通知列，否則測驗中止，而且這一次照樣算。`].forEach(t=>ul.appendChild(el('li',null,t)));
   card.appendChild(ul);
   if(c.examDailyLimit){ const q=el('p','exam-quota'); q.append('今天還可以考 '); q.appendChild(el('b',null,String(left))); q.append(` / ${c.examDailyLimit} 次`); card.appendChild(q); }
@@ -832,7 +847,7 @@ function examCard(wrap){
   go.disabled = !cs.length || left<=0 || TS.phase==='waiting';
   const box = el('div','rec-area'); box.appendChild(go); card.appendChild(box);
   if(!cs.length) card.appendChild(el('p','muted','目前還沒有可以出題的卡片。'));
-  else if(left<=0) card.appendChild(el('p','muted','今天的正式測驗次數已經用完，明天再來；今天可以先用下方的練習測驗。'));
+  else if(left<=0) card.appendChild(el('p','muted','今天這個主題的正式測驗次數已經用完，明天再來；今天可以先到「口說」用練習測驗。'));
   if(TS.error && TS.errorFor==='exam'){ card.appendChild(el('p','err',TS.error)); TS.error=null; TS.errorFor=null; }
   wrap.appendChild(card);
 }
@@ -846,21 +861,21 @@ async function startExam(){
   // 先確認麥克風可以用，才向伺服器登記這一次，避免因為麥克風問題白白用掉次數
   try{ TS.stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }
   catch(e){ return fail(e && e.name==='NotAllowedError' ? '沒有麥克風權限。請點網址列左邊的圖示，把「麥克風」改成允許，再重新整理頁面。' : '找不到麥克風，請確認裝置後再試。'); }
-  let r; try{ r = await api('examStart',{session:S.session}); }catch(e){ return fail('連不上伺服器，請確認網路後再試。'); }
+  let r; try{ r = await api('examStart',{session:S.session, line:LINE}); }catch(e){ return fail('連不上伺服器，請確認網路後再試。'); }
   if(!r.ok){
     if(r.error==='session_expired'){ if(TS.stream){ TS.stream.getTracks().forEach(t=>t.stop()); TS.stream=null; } expire(); return; }
-    if(r.error==='exam_limit'){ c.examUsedToday = r.used; return fail(`今天的正式測驗已經考了 ${r.used} 次，達到每天 ${r.limit} 次的上限。`); }
+    if(r.error==='exam_limit'){ setExamUsed(r.used); return fail(`今天的正式測驗已經考了 ${r.used} 次，達到每天 ${r.limit} 次的上限。`); }
     return fail('無法開始正式測驗，請稍後再試。');
   }
-  c.examUsedToday = r.used;
+  setExamUsed(r.used);
   const ids = examCards().map(x=>x.id);
   TS.mode = 'exam';
-  TS.rangeLabel = '全部';
-  TS.questions = pickQuestions(ids, r.targetPoints || examTarget(), ALL);
+  TS.rangeLabel = LINE;
+  TS.questions = pickQuestions(ids, r.targetPoints || examTarget());
   TS.target = sumN(TS.questions);
   TS.testId = r.testId;
   TS.qi = 0; TS.appealSent = false; TS.armedAt = Date.now();
-  track('exam_start', null, {questions: TS.questions.length, points: TS.target, used: r.used});
+  track('exam_start', null, {line: LINE, questions: TS.questions.length, points: TS.target, used: r.used});
   nextQuestion();
 }
 /* 「我的測驗紀錄」入口：放在口說頁與測驗頁最上方，一進來就看得到 */
@@ -1105,7 +1120,7 @@ async function renderHistory(wrap){
       const replied = !!t.note || t.items.some(x=>x.reply || x.reviewedHit!=='');
       if(ti===0 || pending || replied) it.open = true;
       const lab = el('span'); if(t.mode==='正式'){ lab.appendChild(el('span','exam-tag','正式')); lab.append(' '); }
-      lab.append(t.time + (t.mode==='正式' ? '' : t.stage ? '・範圍 '+(t.stage.length>24?t.stage.slice(0,24)+'…':t.stage) : ''));
+      lab.append(t.time + (t.mode==='正式' ? (t.stage && t.stage!=='全部' ? '・'+lineName(t.stage) : '') : t.stage ? '・範圍 '+(t.stage.length>24?t.stage.slice(0,24)+'…':t.stage) : ''));
       sm.appendChild(lab);
       if(t.status==='進行中'){ sm.appendChild(el('b','hist-score','未完成')); it.appendChild(sm); it.appendChild(el('div','hist-miss','測驗沒有正常結束（例如網頁被關閉），或還在判讀中。')); list.appendChild(it); return; }
       if(t.status && t.status!=='完成'){ sm.appendChild(el('b','hist-score',t.status.indexOf('自行放棄')>=0?'已放棄':'已中止')); it.appendChild(sm); it.appendChild(el('div','hist-miss',t.status)); list.appendChild(it); return; }
@@ -1127,16 +1142,57 @@ async function renderHistory(wrap){
   }catch(e){ list.textContent=''; list.appendChild(el('p','err','連不上伺服器，請稍後再試。')); }
 }
 
+/* ---------------- 首頁 ---------------- */
+function renderHome(){
+  app.textContent='';
+  const w = el('div','home');
+  const hi = el('div','home-hello');
+  hi.appendChild(el('div','home-store','戴上安全帽／真田騎士用品'));
+  hi.appendChild(el('h1',null,`${S.user.name||S.user.code}，你好`));
+  hi.appendChild(el('p',null,'選一個主題開始。之後會陸續加入更多內容。'));
+  w.appendChild(hi);
+  const c = cfg();
+  DATA.lines.forEach((l,i)=>{
+    const cs = DATA.cards.filter(x=>x.lines.includes(l.id));
+    const pts = cs.reduce((a,x)=>a+cardPoints(x),0);
+    const t = el('section','topic');
+    t.appendChild(el('div','topic-eyebrow',`主題 ${i+1}・商品特性介紹`));
+    t.appendChild(el('h2',null,l.name));
+    const meta = el('div','topic-meta');
+    meta.appendChild(el('span','chip',`${cs.length} 張卡`));
+    if(pts) meta.appendChild(el('span','chip',`${pts} 個口說要點`));
+    t.appendChild(meta);
+    const left = examLeft(l.id);
+    const go = el('div','topic-go');
+    [['#read','閱讀','看每張卡的完整內容',''],
+     ['#practice','練習','隨機抽卡，說完再翻面',''],
+     ['#speak','口說','練習測驗・自己選範圍',''],
+     ['#exam','測驗', c.examDailyLimit ? `正式測驗・今天剩 ${left}/${c.examDailyLimit} 次` : '正式測驗','go-exam']].forEach(([h,name,desc,cls])=>{
+      const a = el('a',cls); a.href=h; a.appendChild(el('b',null,name)); a.appendChild(el('span',null,desc));
+      a.onclick = e=>{ e.preventDefault(); openTopic(l.id, h); };
+      go.appendChild(a); });
+    t.appendChild(go);
+    w.appendChild(t);
+  });
+  const soon = el('div','topic-soon'); soon.appendChild(el('b',null,'更多內容準備中')); soon.appendChild(document.createTextNode('之後會陸續加入其他商品與店務知識。'));
+  w.appendChild(soon);
+  app.appendChild(w);
+}
+
 /* ---------------- 路由 ---------------- */
-let currentMode='read';
+let currentMode='home';
 function route(){
   if(!S || !DATA) return;
   const h = location.hash.slice(1);
   if((currentMode==='speak'||currentMode==='exam') && h!==currentMode && (TS.phase==='ready'||TS.phase==='rec')) abortTest(currentMode==='exam'?'離開測驗頁面':'離開口說頁面');
-  if(h==='practice'){ currentMode='practice'; renderPractice(); }
+  if(h==='' || h==='home'){ currentMode='home'; document.onkeydown=null; renderHome(); }
+  else if(h==='practice'){ currentMode='practice'; renderPractice(); }
   else if(h==='speak'){ currentMode='speak'; document.onkeydown=null; if(TS.phase==='history') TS.phase='intro'; renderSpeak(); }
   else if(h==='exam'){ currentMode='exam'; document.onkeydown=null; if(TS.phase==='history') TS.phase='intro'; renderSpeak(); }
   else { currentMode='read'; document.onkeydown=null; renderRead(BY[h]||h==='rules'?h:(h==='intro'?'intro':null)); }
+  const home = currentMode==='home';
+  document.getElementById('modes').hidden = home;
+  document.getElementById('line-name').hidden = home;
   document.getElementById('m-read').setAttribute('aria-current', currentMode==='read'?'page':'false');
   document.getElementById('m-practice').setAttribute('aria-current', currentMode==='practice'?'page':'false');
   document.getElementById('m-speak').setAttribute('aria-current', currentMode==='speak'?'page':'false');
