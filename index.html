@@ -324,7 +324,7 @@ td.code{font-family:var(--f-code);font-weight:700;white-space:nowrap}
 .topic-eyebrow{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.06em}
 .topic h2{font-size:30px;font-weight:900;line-height:1.2;margin:4px 0 6px;text-wrap:balance}
 .topic-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
-.topic-go{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.topic-go{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
 .topic-go a{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink);border:1px solid var(--line-strong);border-radius:12px;padding:12px 14px;background:var(--bg)}
 .topic-go a b{font-size:18px}
 .topic-go a span{font-size:13px;color:var(--muted);line-height:1.45}
@@ -342,6 +342,39 @@ td.code{font-family:var(--f-code);font-weight:700;white-space:nowrap}
 .exam-quota b{font-family:var(--f-code);color:#B3261E;font-size:20px}
 .rec-btn:disabled{opacity:.45;cursor:default}
 @media (prefers-reduced-motion:reduce){.timebar i{transition:none}}
+/* 帽款：每頂帽子對應的特性卡（1.7.0） */
+.models{max-width:900px;margin:0 auto}
+.models-head h2{font-size:28px;font-weight:900;margin:0 0 4px;text-wrap:balance}
+.models-head p{margin:0 0 6px;color:var(--muted);font-size:15px}
+.models-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:14px 0 6px}
+.models-tools select{font:inherit;font-size:15px;padding:6px 10px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink);max-width:100%}
+.model-brand{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.06em}
+.model-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:10px}
+.model{background:var(--surface);border:1px solid var(--line-strong);border-radius:14px;padding:14px 16px}
+.model.dim{opacity:.35}
+.model-name{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.model-name b{font-size:21px;font-weight:900;line-height:1.2}
+.model-name span{font-size:13px;color:var(--muted)}
+.feat{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.feat a{display:inline-flex;align-items:baseline;gap:5px;text-decoration:none;color:var(--ink);border:1px solid var(--line-strong);background:var(--bg);border-radius:999px;padding:3px 11px;font-size:14px;line-height:1.4}
+.feat a b{font-family:var(--f-code);color:var(--must)}
+.feat a:hover{border-color:var(--ink)}
+.feat a.hl{background:var(--must);border-color:var(--must);color:#fff}
+.feat a.hl b{color:#fff}
+.feat .or{align-self:center;font-size:12.5px;color:var(--muted)}
+.feat-alt{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;border:1.5px dashed var(--line-strong);border-radius:999px;padding:2px 4px}
+.common-note{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14.5px}
+.card.front .fbrand{font-size:20px;font-weight:700;color:var(--muted);letter-spacing:.06em}
+.card.front .fmodel{font-size:46px;font-weight:900;line-height:1.15;text-wrap:balance}
+.mback-list{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:8px}
+.mback-list li{background:var(--t2);border-radius:10px;padding:8px 12px}
+.mback-list .t{font-weight:700}
+.mback-list .t b{font-family:var(--f-code);color:var(--must);margin-right:6px}
+.mback-list .s{font-size:14.5px;color:var(--muted);margin-top:2px}
+.card-models{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.card-models h3{font-size:15px;margin:0 0 6px}
+.card-models .feat a{font-size:13.5px}
+@media (max-width:520px){.card.front .fmodel{font-size:36px}.model-grid{grid-template-columns:1fr}}
 
 </style>
 </head>
@@ -352,6 +385,7 @@ td.code{font-family:var(--f-code);font-weight:700;white-space:nowrap}
     <a href="#home" id="m-home">首頁</a>
     <a href="#read" id="m-read">閱讀</a>
     <a href="#practice" id="m-practice">練習</a>
+    <a href="#models" id="m-models">帽款</a>
     <a href="#speak" id="m-speak">口說</a>
     <a href="#exam" id="m-exam">測驗</a>
   </nav>
@@ -572,6 +606,7 @@ function renderRead(id){
     cb.onchange=()=>{mustOnly=cb.checked;ls.set('mustOnly',mustOnly);renderRead(id);};
     lab.appendChild(cb); lab.appendChild(document.createTextNode('只看必學（-1～-3）')); tb.appendChild(lab); sheet.appendChild(tb);
     [1,2,3,4,5].forEach(n=>{ if(n>3&&mustOnly) return; if(!hasLayer(c,n)) return; sheet.appendChild(layerEl(c,n,false)); });
+    const cm = cardModelsEl(c); if(cm) sheet.appendChild(cm);
     const pg = el('div','pager'); const prev = CARDS[c.i-1], next = CARDS[c.i+1];
     if(prev){const a=el('a');a.href='#'+prev.id;a.appendChild(el('small',null,'← 上一張'));a.appendChild(document.createTextNode(prev.id+' '+prev.name));pg.appendChild(a);}
     if(next){const a=el('a','next');a.href='#'+next.id;a.appendChild(el('small',null,'下一張 →'));a.appendChild(document.createTextNode(next.id+' '+next.name));pg.appendChild(a);}
@@ -698,6 +733,178 @@ function renderPractice(){
     if(e.key===' '){e.preventDefault();flip();} else if(e.key==='ArrowLeft') again(); else if(e.key==='ArrowRight') ok();
   };
   paint();
+}
+
+/* ---------------- 帽款：每頂帽子對應的特性卡（1.7.0） ----------------
+ * 資料來源：老闆與店長 2026-12-21 定案的對應表（情境測驗_帽款特性對應表.csv）。
+ * common 是每頂都有的卡（不列在各帽款）；"B3/B4" 表示兩張擇一都算對（SOL 出廠齒排扣，可另購雙 D 扣板）。 */
+const MODELS = { H34: { common: ['A6','A7'], list: [
+  {b:"EVO",m:"CA-335",c:["A1","A2","A4","A5","B3"]},
+  {b:"GP5",m:"A-209",c:["A1","A3","A4","A5","B1"]},
+  {b:"GRS",m:"649",c:["A1","A2","A3","A4","A5","B1","E1","E2"]},
+  {b:"GRS",m:"A399",c:["A1","A2","A3","A4","B1","E2"]},
+  {b:"KK",m:"K890",c:["A1","A3","A4","A5","B1"]},
+  {b:"KK",m:"K868",c:["A1","A2","A3","A4","A5","B1"]},
+  {b:"KK",m:"808A",c:["A1","A2","A3","A4","B3"]},
+  {b:"KK",m:"808A+",c:["A1","A2","A3","A4","B3","E2"]},
+  {b:"KYT",m:"KYOTO2.0",c:["A1","A2","A3","A4","A5","B3","C3"]},
+  {b:"KYT",m:"DJ",c:["A1","A2","A3","A4","A5","B3","C1","C3","D1"]},
+  {b:"LALUNA",m:"IPO-2",c:["A1","A2","A3","A4","A5","B2","C1","C3","D1","D3","E4"]},
+  {b:"LALUNA",m:"IO-ONE",c:["A1","A2","A3","A4","A5","B2","C1","D1","D3","E4"]},
+  {b:"M2R",m:"FR2 紀念版",c:["A1","A2","A3","A4","A5","B3","C1","C3","D1","D3","E4"]},
+  {b:"Nikko",m:"N559",c:["A1","A2","A3","A4","A5","B3","C3","E4"]},
+  {b:"SOL",m:"SO-XP",c:["A1","A2","A3","A4","A5","B3/B4","C1","C3","D1","D3","E4"]},
+  {b:"SOL",m:"SO-7E",c:["A1","A2","A3","A4","A5","B3/B4","C1","C3","D1","D3","E3"]},
+  {b:"SOL",m:"SO-11P",c:["A1","A2","A3","A4","A5","B3/B4","C1","C2","C3","D1","D3","E4"]},
+  {b:"SOL",m:"SO-12",c:["A1","A2","A3","A4","A5","B3/B4","C1","C3","D1","D3","E2","E4"]},
+  {b:"SOL",m:"SO-14",c:["A1","A2","A3","A4","A5","B3/B4","C1","C3","D1","D3","E4"]},
+  {b:"SOL",m:"27S",c:["A1","A2","A3","A4","A5","B3/B4","D1","D3"]},
+  {b:"SOL",m:"27Y",c:["A1","A2","A3","A4","A5","B3/B4","D1","D3","E2"]},
+  {b:"SOL",m:"OF-77",c:["A1","A2","A3","A4","A5","B3/B4","C1","D1","D3","E3"]},
+  {b:"SOL",m:"OF-87",c:["A1","A2","A3","A4","A5","B3/B4","C1","C2","C3","D1","D3","E4"]},
+  {b:"ZEUS",m:"202FB",c:["A1","A3","A4","A5","B5","C1"]},
+  {b:"ZEUS",m:"210B",c:["A1","A2","A3","A4","A5","B5","E2"]},
+  {b:"ZEUS",m:"210BC",c:["A1","A2","A3","A4","A5","B5","C1"]},
+  {b:"ZEUS",m:"612A",c:["A1","A2","A3","A4","A5","B5","C1","E1"]},
+  {b:"ZEUS",m:"613B",c:["A1","A2","A3","A4","A5","B5","C1","E1","E3"]},
+  {b:"ZEUS",m:"DJS",c:["A1","A2","A3","A4","A5","B3","C1","C3","E4"]},
+  {b:"ZEUS",m:"RST",c:["A1","A2","A3","A4","A5","B5","C1","E1"]}
+]}};
+function modelSet(){ return MODELS[LINE] || null; }
+function modelKey(x){ return x.b+' '+x.m; }
+/* 一頂帽子的特性：每個元素是一組可互相替代的卡（一般只有一張；SOL 扣具是 B3、B4 兩張），只留目前主題有的卡 */
+function modelFeats(x){ return x.c.map(g=>g.split('/').filter(id=>BY[id])).filter(g=>g.length); }
+function modelHas(x, id){ return modelFeats(x).some(g=>g.includes(id)); }
+function featLink(id, hl){
+  const c = BY[id]; const a = el('a', hl?'hl':null); a.href='#'+id;
+  a.appendChild(el('b',null,id)); a.appendChild(document.createTextNode(c?c.name:''));
+  return a;
+}
+function featsEl(x, hlId){
+  const box = el('div','feat');
+  modelFeats(x).forEach(g=>{
+    if(g.length===1){ box.appendChild(featLink(g[0], g[0]===hlId)); return; }
+    const alt = el('span','feat-alt'); alt.title='擇一都算對';
+    g.forEach((id,i)=>{ if(i) alt.appendChild(el('span','or','或')); alt.appendChild(featLink(id, id===hlId)); });
+    box.appendChild(alt);
+  });
+  return box;
+}
+let MV = { tab: 'list', filter: '' };   // 帽款頁狀態：tab = list（一覽）| practice（翻卡）
+function renderModels(){
+  app.textContent='';
+  const set = modelSet();
+  const wrap = el('div','models');
+  const head = el('div','models-head');
+  head.appendChild(el('h2',null,'帽款與特性卡'));
+  head.appendChild(el('p',null,'每頂帽子有哪些特性，點特性就會打開那張知識卡。先對照店內實品認識每一頂，再來練習。'));
+  wrap.appendChild(head);
+  if(!set){ wrap.appendChild(el('p','muted','這個主題還沒有帽款資料。')); app.appendChild(wrap); return; }
+  const tabs = el('div','seg');
+  [['list','帽款一覽'],['practice','帽款翻卡練習']].forEach(([v,t])=>{ const b=el('button',null,t); b.type='button'; b.setAttribute('aria-pressed',String(MV.tab===v)); b.onclick=()=>{ MV.tab=v; renderModels(); }; tabs.appendChild(b); });
+  const tools = el('div','models-tools'); tools.appendChild(tabs); wrap.appendChild(tools);
+  if(MV.tab==='practice'){ modelPractice(wrap, set); app.appendChild(wrap); return; }
+  // 篩選：只看有某張卡的帽款
+  const sel = document.createElement('select'); sel.setAttribute('aria-label','只看有這個特性的帽款');
+  const o0 = document.createElement('option'); o0.value=''; o0.textContent='全部帽款（可選一個特性篩選）'; sel.appendChild(o0);
+  CARDS.filter(c=>!set.common.includes(c.id) && set.list.some(x=>modelHas(x,c.id))).forEach(c=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=c.id+' '+c.name; sel.appendChild(o); });
+  if(MV.filter && !BY[MV.filter]) MV.filter='';
+  sel.value = MV.filter;
+  sel.onchange=()=>{ MV.filter=sel.value; track('models_filter', MV.filter?BY[MV.filter]:null); renderModels(); };
+  tools.appendChild(sel);
+  const shown = MV.filter ? set.list.filter(x=>modelHas(x,MV.filter)) : set.list;
+  const cnt = el('p','muted', MV.filter ? `有「${MV.filter} ${BY[MV.filter].name}」的帽款：${shown.length} / ${set.list.length} 頂` : `共 ${set.list.length} 頂`);
+  cnt.style.padding='0'; wrap.appendChild(cnt);
+  const grid = el('div','model-grid'); wrap.appendChild(grid);
+  shown.forEach(x=>{
+    const t = el('div','model');
+    t.appendChild(el('div','model-brand',x.b));
+    const nm = el('div','model-name'); nm.appendChild(el('b',null,x.m)); nm.appendChild(el('span',null,modelFeats(x).length+' 個特性')); t.appendChild(nm);
+    t.appendChild(featsEl(x, MV.filter));
+    grid.appendChild(t);
+  });
+  const cm = el('div','common-note');
+  cm.appendChild(el('b',null,'每一頂都有：'));
+  cm.appendChild(document.createTextNode(set.common.filter(id=>BY[id]).map(id=>id+' '+BY[id].name).join('、')+'。這兩張不列在各帽款裡。'));
+  cm.appendChild(document.createElement('br'));
+  cm.appendChild(el('b',null,'虛線框：'));
+  cm.appendChild(document.createTextNode('兩張擇一都算對。SOL 出廠是齒排扣，客人可以另外訂購雙 D 扣板，所以講齒排扣或雙 D 扣都可以。'));
+  wrap.appendChild(cm);
+  app.appendChild(wrap);
+}
+/* 帽款翻卡練習：正面是帽款，先說出它有哪些特性，再翻面對答案 */
+let MP = null;
+const MPKEY = () => 'models_practice_'+S.user.code+'_'+LINE;
+function newModelRound(set){ MP = { deck: shuffle(set.list.map(modelKey)), known: [], flipped: false }; ls.set(MPKEY(), MP); track('models_practice_start', null, {models: MP.deck.length}); }
+function modelPractice(wrap, set){
+  const byKey = {}; set.list.forEach(x=>byKey[modelKey(x)]=x);
+  if(!MP || MP.line!==LINE){ MP = ls.get(MPKEY(), null); if(!MP || !Array.isArray(MP.deck)) newModelRound(set); MP.line=LINE; }
+  MP.deck = MP.deck.filter(k=>byKey[k]); MP.known = MP.known.filter(k=>byKey[k]);
+  const total = MP.deck.length + MP.known.length;
+  const pr = el('div','progress'); pr.appendChild(el('span',null,`已會 ${MP.known.length} / ${total} 頂・剩 ${MP.deck.length} 頂`));
+  const rs = el('button','reset','重新洗牌'); rs.type='button'; rs.onclick=()=>{ newModelRound(set); MP.line=LINE; renderModels(); }; pr.appendChild(rs); wrap.appendChild(pr);
+  const bar = el('div','bar'); const bi=el('i'); bi.style.width = total?(MP.known.length/total*100)+'%':'0'; bar.appendChild(bi); wrap.appendChild(bar);
+  const stack = el('div','stack'+(MP.deck.length<=1?' empty':'')); const card = el('div','card'); stack.appendChild(card); wrap.appendChild(stack);
+  const acts = el('div','actions');
+  const bFlip = el('button','flip',MP.flipped?'翻回正面':'翻面看答案'); bFlip.type='button';
+  const bAgain = el('button','again','再練一次'); bAgain.type='button';
+  const bOk = el('button','ok','我會了'); bOk.type='button';
+  acts.appendChild(bFlip); acts.appendChild(bAgain); acts.appendChild(bOk); wrap.appendChild(acts);
+  if(!MP.deck.length){
+    card.className='card done-card'; card.appendChild(el('b',null,'這一輪都會了'));
+    card.appendChild(el('p',null,`${total} 頂全部完成。可以重新洗牌再練一次。`));
+    const b=el('button','primary','重新洗牌'); b.type='button'; b.onclick=()=>{ newModelRound(set); MP.line=LINE; renderModels(); }; card.appendChild(b);
+    acts.hidden=true; return;
+  }
+  const x = byKey[MP.deck[0]];
+  card.setAttribute('role','button'); card.tabIndex=0;
+  if(!MP.flipped){
+    card.classList.add('front'); card.setAttribute('aria-label',modelKey(x)+'，按一下翻面');
+    const m=el('div','fmeta'); m.appendChild(el('span',null,'帽款翻卡')); m.appendChild(el('span',null,modelFeats(x).length+' 個特性')); card.appendChild(m);
+    const mm=el('div','fmain'); mm.appendChild(el('div','fbrand',x.b)); mm.appendChild(el('div','fmodel',x.m)); card.appendChild(mm);
+    card.appendChild(el('div','fhint','先想一想（或說出來）這頂帽子有哪些特性，再點一下翻面'));
+  } else {
+    card.classList.add('back'); card.setAttribute('aria-label',modelKey(x)+' 答案，按一下翻回正面');
+    const h=el('div','bhead'); h.appendChild(el('b',null,x.b)); h.appendChild(el('span',null,x.m)); card.appendChild(h);
+    const ul = el('ul','mback-list');
+    modelFeats(x).forEach(g=>{
+      const li = el('li'); const t = el('div','t');
+      g.forEach((id,i)=>{ if(i) t.appendChild(document.createTextNode('　或　')); t.appendChild(el('b',null,id)); t.appendChild(document.createTextNode(BY[id].name)); });
+      li.appendChild(t);
+      const basic = (BY[g[0]].layers[2]||[]).map(r=>r.text).join(' ');
+      if(basic) li.appendChild(el('div','s','基本版：'+basic));
+      ul.appendChild(li);
+    });
+    card.appendChild(ul);
+    card.appendChild(el('div','fhint','每一頂都還有：'+set.common.filter(id=>BY[id]).map(id=>id+' '+BY[id].name).join('、')));
+  }
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function flip(){
+    track('models_flip', null, modelKey(x)+(MP.flipped?'｜翻回正面':'｜看答案'));
+    MP.flipped=!MP.flipped; ls.set(MPKEY(),MP);
+    if(reduce){ renderModels(); return; }
+    card.classList.add('turn'); setTimeout(renderModels,160);
+  }
+  function again(){ const k=MP.deck.shift(); track('models_again', null, k); MP.deck.splice(Math.min(MP.deck.length, 2+Math.floor(Math.random()*3)),0,k); MP.flipped=false; ls.set(MPKEY(),MP); renderModels(); }
+  function ok(){ const k=MP.deck.shift(); track('models_known', null, k); MP.known.push(k); MP.flipped=false; ls.set(MPKEY(),MP); if(!MP.deck.length) track('models_round_done', null, {models: MP.known.length}); renderModels(); }
+  card.onclick=flip; card.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); flip(); } };
+  bFlip.onclick=flip; bAgain.onclick=again; bOk.onclick=ok;
+}
+/* 閱讀頁卡片下方：哪些帽款有這個特性 */
+function cardModelsEl(c){
+  const set = modelSet(); if(!set) return null;
+  const box = el('div','card-models');
+  if(set.common.includes(c.id)){ box.appendChild(el('h3',null,'有這個特性的帽款')); box.appendChild(el('div',null,'每一頂帽款都適用。')); return box; }
+  const hits = set.list.filter(x=>modelHas(x,c.id));
+  box.appendChild(el('h3',null,`有這個特性的帽款（${hits.length} 頂）`));
+  if(!hits.length){ box.appendChild(el('div','muted','目前帽款清單中沒有。')); return box; }
+  const f = el('div','feat');
+  hits.forEach(x=>{ const a=el('a'); a.href='#models';
+    const alt = modelFeats(x).find(g=>g.length>1&&g.includes(c.id));
+    a.textContent = modelKey(x) + (alt ? '（或 '+alt.filter(id=>id!==c.id).map(id=>id+' '+BY[id].name).join('、')+'）' : '');
+    a.onclick=()=>{ MV.tab='list'; MV.filter=c.id; }; f.appendChild(a); });
+  box.appendChild(f);
+  return box;
 }
 
 /* ---------------- 口說測驗 ---------------- */
@@ -1166,6 +1373,7 @@ function renderHome(){
     const go = el('div','topic-go');
     [['#read','閱讀','看每張卡的完整內容',''],
      ['#practice','練習','隨機抽卡，說完再翻面',''],
+     ...(MODELS[l.id] ? [['#models','帽款',`${MODELS[l.id].list.length} 頂帽子各有哪些特性`,'']] : []),
      ['#speak','口說','練習測驗・自己選範圍',''],
      ['#exam','測驗', c.examDailyLimit ? `正式測驗・今天剩 ${left}/${c.examDailyLimit} 次` : '正式測驗','go-exam']].forEach(([h,name,desc,cls])=>{
       const a = el('a',cls); a.href=h; a.appendChild(el('b',null,name)); a.appendChild(el('span',null,desc));
@@ -1180,13 +1388,14 @@ function renderHome(){
 }
 
 /* ---------------- 路由 ---------------- */
-let currentMode='home';
+let currentMode='home', lastModelsMode='';
 function route(){
   if(!S || !DATA) return;
   const h = location.hash.slice(1);
   if((currentMode==='speak'||currentMode==='exam') && h!==currentMode && (TS.phase==='ready'||TS.phase==='rec')) abortTest(currentMode==='exam'?'離開測驗頁面':'離開口說頁面');
   if(h==='' || h==='home'){ currentMode='home'; document.onkeydown=null; renderHome(); }
   else if(h==='practice'){ currentMode='practice'; renderPractice(); }
+  else if(h==='models'){ currentMode='models'; document.onkeydown=null; if(currentMode!==lastModelsMode) track('open_models'); renderModels(); }
   else if(h==='speak'){ currentMode='speak'; document.onkeydown=null; if(TS.phase==='history') TS.phase='intro'; renderSpeak(); }
   else if(h==='exam'){ currentMode='exam'; document.onkeydown=null; if(TS.phase==='history') TS.phase='intro'; renderSpeak(); }
   else { currentMode='read'; document.onkeydown=null; renderRead(BY[h]||h==='rules'?h:(h==='intro'?'intro':null)); }
@@ -1195,6 +1404,9 @@ function route(){
   document.getElementById('line-name').hidden = home;
   document.getElementById('m-read').setAttribute('aria-current', currentMode==='read'?'page':'false');
   document.getElementById('m-practice').setAttribute('aria-current', currentMode==='practice'?'page':'false');
+  document.getElementById('m-models').setAttribute('aria-current', currentMode==='models'?'page':'false');
+  document.getElementById('m-models').hidden = !modelSet();
+  lastModelsMode = currentMode;
   document.getElementById('m-speak').setAttribute('aria-current', currentMode==='speak'?'page':'false');
   document.getElementById('m-exam').setAttribute('aria-current', currentMode==='exam'?'page':'false');
   window.scrollTo(0,0);
