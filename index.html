@@ -375,6 +375,41 @@ td.code{font-family:var(--f-code);font-weight:700;white-space:nowrap}
 .card-models h3{font-size:15px;margin:0 0 6px}
 .card-models .feat a{font-size:13.5px}
 @media (max-width:520px){.card.front .fmodel{font-size:36px}.model-grid{grid-template-columns:1fr}}
+/* 情境測驗（1.8.0） */
+.scene-card{cursor:default;min-height:0;margin-bottom:14px;border:2px solid var(--adv)}
+.scene-card .bhead{border-bottom-color:var(--adv)}
+.scene-tag{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:1px 10px;background:var(--adv);color:#fff;white-space:nowrap;vertical-align:middle}
+.rec-btn.scene-go{background:var(--adv)}
+.scene-stage{position:relative;aspect-ratio:3/4;height:min(52vh,calc((100vw - 32px)*4/3));max-width:100%;margin:4px auto 0;border-radius:14px;overflow:hidden;background:var(--line);user-select:none;-webkit-user-select:none}
+.scene-stage img{position:absolute;display:block;pointer-events:none}
+.scene-stage img.bg{inset:0;width:100%;height:100%;object-fit:cover}
+.scene-stage img.hat{height:auto;filter:drop-shadow(0 6px 6px rgba(0,0,0,.28))}
+.scene-stage img.hat.on-shelf{filter:drop-shadow(0 4px 3px rgba(0,0,0,.35))}
+.scene-stage.small{height:auto;width:150px;margin:0;flex:none;border-radius:10px}
+.seg-pips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px auto 4px;max-width:520px}
+.seg-pips span{font-size:13px;text-align:center;border-radius:999px;padding:3px 0;background:var(--line);color:var(--muted);font-weight:700}
+.seg-pips span.now{background:var(--adv);color:#fff}
+.seg-pips span.done{background:var(--must-soft);color:var(--must)}
+.scene-area{gap:4px;padding-top:2px;max-width:520px;margin:0 auto}
+.scene-area .ready-n{font-size:40px}
+.scene-timer{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;width:100%}
+.scene-timer .rec-timer{font-size:28px}
+.scene .actions{max-width:520px;margin-left:auto;margin-right:auto}
+.scene .progress,.scene .seg-bar{max-width:520px;margin-left:auto;margin-right:auto}
+.scene-q-top{display:flex;gap:14px;align-items:flex-start;margin:10px 0 6px}
+.scene-q-ans{min-width:0}
+.scene-q-ans .feat a{font-size:13px}
+.scene-segs .seg-name{color:var(--muted);font-weight:700}
+.scene-segs .seg-score{margin-left:8px;font-family:var(--f-code);color:var(--muted)}
+.scene-segs li.hit .seg-score{color:var(--must)}
+.scene-segs .seg-note{color:#B3261E}
+.scene-segs li.hit .seg-note{color:var(--must)}
+.scene-segs .seg-tr{font-style:normal;opacity:.85}
+.topic-go a.go-scene{border-color:var(--adv)}
+.topic-go a.go-scene b{color:var(--adv)}
+@media (max-width:520px){.scene-stage.small{width:110px}.scene-q-top{gap:10px}}
+.modes a{white-space:nowrap}
+@media (max-width:620px){.modes{order:3;width:100%;overflow-x:auto;scrollbar-width:none;justify-content:space-between}.modes::-webkit-scrollbar{display:none}.modes a{padding:6px 9px;font-size:14.5px}}
 
 </style>
 </head>
@@ -388,6 +423,7 @@ td.code{font-family:var(--f-code);font-weight:700;white-space:nowrap}
     <a href="#models" id="m-models">帽款</a>
     <a href="#speak" id="m-speak">口說</a>
     <a href="#exam" id="m-exam">測驗</a>
+    <a href="#scene" id="m-scene">情境</a>
   </nav>
   <div class="who"><span id="who-name"></span><button type="button" id="logout-btn">登出</button></div>
 </div>
@@ -535,6 +571,8 @@ function buildLine(){
 function openTopic(id, hash){
   if(id!==LINE){
     if(TS.phase==='ready'||TS.phase==='rec') abortTest('切換主題');
+    if(SC.phase==='ready'||SC.phase==='rec') abortScene('切換主題');
+    if(SC.phase==='history'||SC.phase==='loading') SC.phase='intro';
     LINE=id; ls.set('line_'+S.user.code,LINE); track('switch_line',null,id); buildLine(); P=null;
     if(TS.phase==='history') TS.phase='intro';
   }
@@ -1018,8 +1056,11 @@ function speakIntro(wrap){
    `全部答完後，AI 會逐題判讀，最後顯示總分。判讀中可以先去閱讀或練習，回到「口說」就能看到成績，但不要登出或關閉網頁。`].forEach(t=>ul.appendChild(el('li',null,t)));
   card.appendChild(ul);
   card.appendChild(el('p','fhint','請在沒有客人的時候測驗，並對著平板正常音量說話。'));
-  const go = el('button','rec-btn','開始測驗'); go.type='button'; go.onclick=startTest; go.disabled = TS.phase==='waiting';
+  const pl = practiceLeft();
+  if(c.practiceDailyLimit){ const q=el('p','exam-quota'); q.append('今天還可以考 '); q.appendChild(el('b',null,String(pl))); q.append(` / ${c.practiceDailyLimit} 次（開始就算一次）`); card.appendChild(q); }
+  const go = el('button','rec-btn','開始測驗'); go.type='button'; go.onclick=startTest; go.disabled = TS.phase==='waiting' || sceneBusy() || pl<=0 || TS.starting;
   const box = el('div','rec-area'); box.appendChild(go); card.appendChild(box);
+  if(pl<=0) card.appendChild(el('p','muted','今天的練習測驗次數已經用完，明天再來；今天可以先用「閱讀」或「練習」複習。'));
   if(TS.error && TS.errorFor!=='exam'){ card.appendChild(el('p','err',TS.error)); TS.error=null; }
   wrap.appendChild(card);
 }
@@ -1027,6 +1068,7 @@ function speakIntro(wrap){
 function examIntro(wrap){ speakHistoryBtn(wrap); otherTestNotice(wrap); examCard(wrap); }
 /* 另一頁的測驗還在判讀或剛出結果：提醒到那一頁看，判讀中先不能開始新的測驗 */
 function otherTestNotice(wrap){
+  if(sceneBusy()){ const p=el('p','info','情境測驗還在進行或 AI 判讀中，完成後才能開始這裡的測驗；成績在上方「情境」。'); p.style.marginBottom='14px'; wrap.appendChild(p); return; }
   if(!testBusyElsewhere()) return;
   const other = pageOf(TS.mode)==='exam' ? ['測驗','正式測驗'] : ['口說','練習測驗'];
   const p = el('p','info', TS.phase==='waiting' ? `${other[1]}還在 AI 判讀中，完成後請到上方「${other[0]}」看成績；判讀完成前不能開始新的測驗。` : `剛才的${other[1]}成績在上方「${other[0]}」。`);
@@ -1034,6 +1076,7 @@ function otherTestNotice(wrap){
 }
 function examTarget(){ const c=cfg(); return c.examTargetPoints || c.targetPoints; }
 function examCards(){ return CARDS.filter(c=>cardPoints(c)>0); }
+function practiceLeft(){ const c=cfg(); return c.practiceDailyLimit ? Math.max(0, c.practiceDailyLimit-(c.practiceUsedToday||0)) : Infinity; }
 function examUsed(lineId){ const c=cfg(); return c.examUsedByLine ? (c.examUsedByLine[lineId||LINE]||0) : (c.examUsedToday||0); }
 function setExamUsed(n){ const c=cfg(); if(c.examUsedByLine) c.examUsedByLine[LINE]=n; c.examUsedToday=n; }
 function examLeft(lineId){ const c=cfg(); return c.examDailyLimit ? Math.max(0, c.examDailyLimit-examUsed(lineId)) : Infinity; }
@@ -1051,7 +1094,7 @@ function examCard(wrap){
   card.appendChild(ul);
   if(c.examDailyLimit){ const q=el('p','exam-quota'); q.append('今天還可以考 '); q.appendChild(el('b',null,String(left))); q.append(` / ${c.examDailyLimit} 次`); card.appendChild(q); }
   const go = el('button','rec-btn','開始正式測驗'); go.type='button'; go.onclick=startExam;
-  go.disabled = !cs.length || left<=0 || TS.phase==='waiting';
+  go.disabled = !cs.length || left<=0 || TS.phase==='waiting' || sceneBusy();
   const box = el('div','rec-area'); box.appendChild(go); card.appendChild(box);
   if(!cs.length) card.appendChild(el('p','muted','目前還沒有可以出題的卡片。'));
   else if(left<=0) card.appendChild(el('p','muted','今天這個主題的正式測驗次數已經用完，明天再來；今天可以先到「口說」用練習測驗。'));
@@ -1060,7 +1103,7 @@ function examCard(wrap){
 }
 async function startExam(){
   const c = cfg(), left = examLeft();
-  if(left<=0) return;
+  if(left<=0 || sceneBusy()) return;
   const msg = c.examDailyLimit ? `今天還可以考 ${left} 次。\n按下確定就開始正式測驗，並算一次（中途中止也算）。\n請確認現在沒有客人、環境安靜。` : '確定開始正式測驗？';
   if(!confirm(msg)) return;
   const fail = m=>{ if(TS.stream){ TS.stream.getTracks().forEach(t=>t.stop()); TS.stream=null; } TS.error=m; TS.errorFor='exam'; renderSpeak(); };
@@ -1092,17 +1135,35 @@ function speakHistoryBtn(wrap){
 }
 async function startTest(){
   TS.errorFor = null;
+  if(sceneBusy()) return;
   if(!navigator.mediaDevices || !window.MediaRecorder){ TS.error='這台裝置的瀏覽器不支援錄音，請改用 Chrome。'; renderSpeak(); return; }
   try{ TS.stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }
   catch(e){ TS.error = e && e.name==='NotAllowedError' ? '沒有麥克風權限。請點網址列左邊的圖示，把「麥克風」改成允許，再重新整理頁面。' : '找不到麥克風，請確認裝置後再試。'; renderSpeak(); return; }
   const c = cfg();
   const range = getRange();
   if(!range.length){ TS.stream.getTracks().forEach(t=>t.stop()); TS.stream=null; TS.error='請先勾選出題範圍。'; renderSpeak(); return; }
+  const rl = rangeLabel(range);
+  let tid = 'T' + new Date().toISOString().replace(/\D/g,'').slice(0,14) + '-' + S.user.code;
+  if(c.practiceDailyLimit){   // 有每日次數限制：先向伺服器登記這一次（開始就算）
+    if(practiceLeft()<=0 || TS.starting){ TS.stream.getTracks().forEach(t=>t.stop()); TS.stream=null; return; }
+    const pfail = m=>{ if(TS.stream){ TS.stream.getTracks().forEach(t=>t.stop()); TS.stream=null; } TS.error=m; renderSpeak(); };
+    TS.starting = true; renderSpeak();
+    let r; try{ r = await api('practiceStart',{session:S.session, line:LINE, stage:rl}); }catch(e){ r = null; }
+    TS.starting = false;
+    if(!r) return pfail('連不上伺服器，請確認網路後再試。');
+    if(!r.ok){
+      if(r.error==='session_expired'){ if(TS.stream){ TS.stream.getTracks().forEach(t=>t.stop()); TS.stream=null; } expire(); return; }
+      if(r.error==='practice_limit'){ c.practiceUsedToday=r.used; return pfail(`今天的練習測驗已經考了 ${r.used} 次，達到每天 ${r.limit} 次的上限。`); }
+      return pfail(r.error==='unknown_action' ? '後端還沒有更新，請老闆先部署新版後端。' : '無法開始測驗，請稍後再試。');
+    }
+    c.practiceUsedToday = r.used; tid = r.testId;
+    if(location.hash!=='#speak'){ if(TS.stream){ TS.stream.getTracks().forEach(t=>t.stop()); TS.stream=null; } return; }   // 等待期間離開了口說頁
+  }
   TS.mode = 'practice';
-  TS.rangeLabel = rangeLabel(range);
+  TS.rangeLabel = rl;
   TS.questions = pickQuestions(range, c.targetPoints);
   TS.target = sumN(TS.questions);
-  TS.testId = 'T' + new Date().toISOString().replace(/\D/g,'').slice(0,14) + '-' + S.user.code;
+  TS.testId = tid;
   TS.qi = 0; TS.appealSent = false; TS.armedAt = Date.now();
   track('speech_test_start', null, {range: TS.rangeLabel, questions: TS.questions.length, points: TS.target});
   nextQuestion();
@@ -1165,7 +1226,7 @@ function interruptTest(reason){
   if(Date.now() - (TS.armedAt||0) < 1500) return;   // 剛按開始時麥克風權限視窗造成的失焦不算
   if(TS.confirming) return;                          // 「放棄正式測驗？」確認視窗造成的失焦不算
   abortTest(reason);
-  TS.error = '測驗中偵測到頁面被切換或被覆蓋，本次測驗已中止'+(TS.mode==='exam'?'（這一次正式測驗已計入次數）。':'，請重新開始。');
+  TS.error = '測驗中偵測到頁面被切換或被覆蓋，本次測驗已中止'+(TS.mode==='exam'?'（這一次正式測驗已計入次數）。':cfg().practiceDailyLimit?'（這一次已計入今天的次數），請重新開始。':'，請重新開始。');
   TS.errorFor = TS.mode==='exam' ? 'exam' : null;
   renderSpeak();
 }
@@ -1314,20 +1375,21 @@ function speakResult(wrap){
   hb.onclick=()=>{ TS.phase='history'; renderSpeak(); window.scrollTo(0,0); }; acts2.appendChild(hb); wrap.appendChild(acts2);
 }
 function kv(k,v){ const d=el('div','kv'); d.appendChild(el('span','k',k)); d.appendChild(el('span','v',v)); return d; }
-async function renderHistory(wrap){
+async function renderHistory(wrap, onBack){
   const box = el('div','card history'); box.appendChild(el('div','bhead')).appendChild(el('span',null,'我的測驗紀錄（最近 10 次）'));
   const list = el('div'); list.appendChild(el('p','muted','載入中…')); box.appendChild(list); wrap.appendChild(box);
-  const acts = el('div','actions one'); const back = el('button','again','回到測驗首頁'); back.type='button'; back.onclick=()=>{ TS.phase='intro'; renderSpeak(); }; acts.appendChild(back); wrap.appendChild(acts);
+  const acts = el('div','actions one'); const back = el('button','again','回到測驗首頁'); back.type='button'; back.onclick=onBack || (()=>{ TS.phase='intro'; renderSpeak(); }); acts.appendChild(back); wrap.appendChild(acts);
   try{ const r = await api('speechHistory',{session:S.session}); list.textContent='';
     if(!r.ok){ list.appendChild(el('p','err','讀取失敗，請稍後再試。')); return; }
     if(!r.tests.length){ list.appendChild(el('p','muted','還沒有測驗紀錄。')); return; }
     list.appendChild(el('p','fhint','點一下每次測驗可以展開明細。申請過複查的題目會顯示處理狀態與老闆／店長的回覆。'));
     r.tests.forEach((t,ti)=>{ const it=el('details','hist-item'); const sm=el('summary','hist-head');
-      const pending = t.items.some(x=>x.appealPoints && !x.reply && x.reviewedHit==='');
-      const replied = !!t.note || t.items.some(x=>x.reply || x.reviewedHit!=='');
+      const pending = t.items.some(x=>x.appealPoints && !x.reply && x.reviewedHit==='' && !x.reviewed);
+      const replied = !!t.note || t.items.some(x=>x.reply || x.reviewedHit!=='' || x.reviewed);
       if(ti===0 || pending || replied) it.open = true;
-      const lab = el('span'); if(t.mode==='正式'){ lab.appendChild(el('span','exam-tag','正式')); lab.append(' '); }
-      lab.append(t.time + (t.mode==='正式' ? (t.stage && t.stage!=='全部' ? '・'+lineName(t.stage) : '') : t.stage ? '・範圍 '+(t.stage.length>24?t.stage.slice(0,24)+'…':t.stage) : ''));
+      const scene = t.mode==='情境';
+      const lab = el('span'); if(t.mode==='正式'){ lab.appendChild(el('span','exam-tag','正式')); lab.append(' '); } else if(scene){ lab.appendChild(el('span','scene-tag','情境')); lab.append(' '); }
+      lab.append(t.time + (t.mode==='正式'||scene ? (t.stage && t.stage!=='全部' ? '・'+lineName(t.stage) : '') : t.stage ? '・範圍 '+(t.stage.length>24?t.stage.slice(0,24)+'…':t.stage) : ''));
       sm.appendChild(lab);
       if(t.status==='進行中'){ sm.appendChild(el('b','hist-score','未完成')); it.appendChild(sm); it.appendChild(el('div','hist-miss','測驗沒有正常結束（例如網頁被關閉），或還在判讀中。')); list.appendChild(it); return; }
       if(t.status && t.status!=='完成'){ sm.appendChild(el('b','hist-score',t.status.indexOf('自行放棄')>=0?'已放棄':'已中止')); it.appendChild(sm); it.appendChild(el('div','hist-miss',t.status)); list.appendChild(it); return; }
@@ -1338,15 +1400,429 @@ async function renderHistory(wrap){
       right.appendChild(el('b','hist-score'+(Number(fin)===t.total?' full':''), fin+' / '+t.total + (t.reviewedHit!==''?'（複查後）':'')));
       sm.appendChild(right); it.appendChild(sm);
       if(t.note) it.appendChild(el('div','hist-reply','老闆／店長：'+t.note));
+      if(scene && (t.brandHit || t.penalty)) it.appendChild(el('div','hist-miss',(t.brandHit?'廠牌型號答對 '+t.brandHit+' 頂'+(t.reviewedBrand?'（複查後 '+t.reviewedBrand+'）':''):'')+(t.penalty?`${t.brandHit?'；':''}扣分 ${t.penalty}`:'')));
       t.items.forEach(x=>{ const row=el('div','hist-q');
-        row.appendChild(el('div',null,`${x.cardId} ${x.cardName}・${x.layer===2?'基本版':'進階版'}　${x.reviewedHit!==''?x.reviewedHit+'（複查後）':x.hit} / ${x.total}`));
-        if(x.missing) row.appendChild(el('div','hist-miss','漏掉：'+x.missing.split('\n').join('；')));
-        if(x.appealPoints && !x.reply && x.reviewedHit==='') row.appendChild(el('div','hist-appeal','已申請複查第 '+x.appealPoints+' 點，等待老闆或店長回覆'));
-        else if(x.appealPoints && !x.reply) row.appendChild(el('div','hist-appeal','複查第 '+x.appealPoints+' 點已處理'));
+        if(scene){
+          row.appendChild(el('div',null,`第 ${x.qIndex||''} 頂 ${x.helmet||x.cardName}・${x.situation==='拿'?'拿起帽子（進階版）':'看著帽子（基本版）'}　`+(x.reviewedHit!==''?`複查後這頂 ${x.reviewedHit} 分（AI 原判講對 ${x.hit} / ${x.total} 個特性）`:`AI 判斷講對 ${x.hit} / ${x.total} 個特性`)));
+          const SEGN=['廠牌型號','特性一','特性二','特性三'];
+          if((x.reviewDetail||[]).length) row.appendChild(el('div','hist-reply','複查改判：'+x.reviewDetail.map(d=>{ const a=[];
+            if(d.score!==d.oldScore) a.push(d.seg===1?(d.score?'改為答對':'改為答錯'):(d.oldScore?'+1':'0')+' → '+(d.score?'+1':'0'));
+            if(d.minus!==d.oldMinus) a.push('扣分 '+d.oldMinus+' → '+d.minus);
+            return SEGN[d.seg-1]+' '+a.join('、'); }).join('；')));
+        }
+        else row.appendChild(el('div',null,`${x.cardId} ${x.cardName}・${x.layer===2?'基本版':'進階版'}　${x.reviewedHit!==''?x.reviewedHit+'（複查後）':x.hit} / ${x.total}`));
+        if(x.missing) row.appendChild(el('div','hist-miss',(x.reviewedHit!==''?'AI 原判漏掉：':'漏掉：')+x.missing.split('\n').join('；')));
+        const unit = scene ? ' 段' : ' 點';
+        if(x.appealPoints && !x.reply && x.reviewedHit==='' && !x.reviewed) row.appendChild(el('div','hist-appeal','已申請複查第 '+x.appealPoints+unit+'，等待老闆或店長回覆'));
+        else if(x.appealPoints && !x.reply) row.appendChild(el('div','hist-appeal','複查第 '+x.appealPoints+unit+'已處理'));
         if(x.reply) row.appendChild(el('div','hist-reply','回覆：'+x.reply));
         it.appendChild(row); });
       list.appendChild(it); });
   }catch(e){ list.textContent=''; list.appendChild(el('p','err','連不上伺服器，請稍後再試。')); }
+}
+
+/* ---------------- 情境測驗（1.8.0） ----------------
+ * 畫面只有情境圖＋帽款照片，不出文字提示。一場 SCENE_MODELS（5）頂，每頂隨機：
+ *   看著帽子（look_xx，客人沒碰帽子）→ 講基本版；拿起帽子（hold_xx）→ 講進階版。
+ * 每頂 4 段：廠牌型號 brandSec（10）秒＋三個特性各 featureSec（15）秒。4 段錄完背景送一次 sceneEval（一場 5 次 Gemini 請求）。
+ * 停頓：網頁用錄音音量量測每段「開口前等了幾秒」和「講到一半最長停幾秒」，扣分門檻由後端設定決定。
+ * 出題時用最大流檢查：這 5 頂各講 3 個不重複（同卡同層）而且這頂帽子有的特性、A 類不超過上限，要湊得到 15 分才出題。
+ * 帽款照片在 img/helmets/（網路圖去白底），情境圖在 img/scenes/；換照片時同步改 HELMET_IMG。 */
+const HELMET_IMG = [
+  {"k":"EVO CA-335","d":"EVO_CA-335","n":[1,2]},
+  {"k":"GP5 A-209","d":"GP5_A-209","n":[1,2]},
+  {"k":"GRS 649","d":"GRS_649","n":[1,2]},
+  {"k":"GRS A399","d":"GRS_A399","n":[1,2,3]},
+  {"k":"KK K890","d":"KK_K890","n":[1,2]},
+  {"k":"KK K868","d":"KK_K868","n":[1,2,3]},
+  {"k":"KK 808A","d":"KK_808A","n":[1,2,3]},
+  {"k":"KK 808A+","d":"KK_808Aplus","n":[1,2,3]},
+  {"k":"KYT KYOTO2.0","d":"KYT_KYOTO2.0","n":[1]},
+  {"k":"KYT DJ","d":"KYT_DJ","n":[1,2,3]},
+  {"k":"LALUNA IPO-2","d":"LALUNA_IPO-2","n":[1,2,3]},
+  {"k":"LALUNA IO-ONE","d":"LALUNA_IO-ONE","n":[1,2]},
+  {"k":"M2R FR2 紀念版","d":"M2R_FR2_EX","n":[1,2,3]},
+  {"k":"Nikko N559","d":"Nikko_N559","n":[1]},
+  {"k":"SOL SO-XP","d":"SOL_SO-XP","n":[1,2]},
+  {"k":"SOL SO-7E","d":"SOL_SO-7E","n":[1,2]},
+  {"k":"SOL SO-11P","d":"SOL_SO-11P","n":[1,2]},
+  {"k":"SOL SO-12","d":"SOL_SO-12","n":[1]},
+  {"k":"SOL SO-14","d":"SOL_SO-14","n":[1,2]},
+  {"k":"SOL 27S","d":"SOL_27S","n":[1,2]},
+  {"k":"SOL 27Y","d":"SOL_27Y","n":[1,3]},
+  {"k":"SOL OF-77","d":"SOL_OF-77","n":[1,2,3]},
+  {"k":"SOL OF-87","d":"SOL_OF-87","n":[1,2]},
+  {"k":"ZEUS 202FB","d":"ZEUS_202FB","n":[2,3]},
+  {"k":"ZEUS 210B","d":"ZEUS_210B","n":[1,2]},
+  {"k":"ZEUS 210BC","d":"ZEUS_210BC","n":[1,2,3]},
+  {"k":"ZEUS 612A","d":"ZEUS_612A","n":[1,2,3]},
+  {"k":"ZEUS 613B","d":"ZEUS_613B","n":[1,2,3]},
+  {"k":"ZEUS DJS","d":"ZEUS_DJS","n":[1,2,3]},
+  {"k":"ZEUS RST","d":"ZEUS_RST","n":[1,2,3]}
+];
+const SCENE_POS = {"look_01":{"cx":0.71,"by":0.555,"w":0.32},"look_02":{"cx":0.66,"by":0.58,"w":0.3},"look_03":{"cx":0.66,"by":0.56,"w":0.3},"look_04":{"cx":0.7,"by":0.58,"w":0.3},"look_05":{"cx":0.63,"by":0.61,"w":0.32},"look_06":{"cx":0.68,"by":0.6,"w":0.3},"hold_01":{"cx":0.33,"cy":0.62,"w":0.42},"hold_02":{"cx":0.75,"cy":0.65,"w":0.4},"hold_03":{"cx":0.38,"cy":0.72,"w":0.46},"hold_04":{"cx":0.63,"cy":0.6,"w":0.4},"hold_05":{"cx":0.37,"cy":0.71,"w":0.48},"hold_06":{"cx":0.55,"cy":0.62,"w":0.46}};   // 帽款照片貼在情境圖的位置（比例）：看 = 帽底中心 cx、by；拿 = 中心 cx、cy；w = 帽寬
+const SCENE_SEGS = ['帽款','特性 1','特性 2','特性 3'];
+let SC = { phase: 'intro' };
+function scfg(){ return (DATA && DATA.speech && DATA.speech.scene) || null; }
+function sceneUsed(lineId){ const c=scfg(); return c && c.usedByLine ? (c.usedByLine[lineId||LINE]||0) : 0; }
+function sceneLeft(lineId){ const c=scfg(); if(!c) return 0; return c.dailyLimit ? Math.max(0, c.dailyLimit-sceneUsed(lineId)) : Infinity; }
+function setSceneUsed(n){ const c=scfg(); if(c){ c.usedByLine = c.usedByLine||{}; c.usedByLine[LINE]=n; } }
+function sceneBusy(){ return ['loading','ready','rec','waiting'].includes(SC.phase); }
+function tsBusy(){ return ['ready','rec','waiting'].includes(TS.phase); }
+function helmetImgs(x){ const h=HELMET_IMG.find(i=>i.k===modelKey(x)); return h ? h.n.map(n=>'img/helmets/'+h.d+'/'+n+'.webp') : []; }
+/* 一頂帽子可以講的特性：對應表的特性＋每頂都有的 A6、A7（只留目前主題有的卡） */
+function sceneGroups(x){ const set=modelSet(); return modelFeats(x).concat((set?set.common:[]).filter(id=>BY[id]).map(id=>[id])); }
+function maxflow(cap, s, t){
+  const n=cap.length; let f=0;
+  for(;;){
+    const prev=new Array(n).fill(-1); prev[s]=s; const q=[s];
+    while(q.length && prev[t]<0){ const u=q.shift(); for(let v=0;v<n;v++) if(prev[v]<0 && cap[u][v]>0){ prev[v]=u; q.push(v); } }
+    if(prev[t]<0) return f;
+    let b=Infinity; for(let v=t; v!==s; v=prev[v]) b=Math.min(b, cap[prev[v]][v]);
+    for(let v=t; v!==s; v=prev[v]){ cap[prev[v]][v]-=b; cap[v][prev[v]]+=b; }
+    f+=b;
+  }
+}
+/* 這組帽款（各自的層）最多拿得到幾分 */
+function sceneMaxPoints(hats, layers, aLimit){
+  const pc=DATA.pointCounts||{}, res={}, slots=[];
+  hats.forEach((x,h)=>{
+    const ids=[...new Set(sceneGroups(x).flat())].filter(id=>((pc[id]||{})[layers[h]]||0)>0);
+    const rs=ids.map(id=>{ const k=id+'-'+layers[h]; if(!res[k]) res[k]={a:(BY[id]||{}).cat==='A'}; return k; });
+    for(let j=0;j<3;j++) slots.push(rs);
+  });
+  const keys=Object.keys(res), S0=0, n=slots.length, R0=1+n, AH=R0+keys.length, T0=AH+1;
+  const cap=Array.from({length:T0+1},()=>new Array(T0+1).fill(0));
+  slots.forEach((rs,i)=>{ cap[S0][1+i]=1; rs.forEach(k=>{ cap[1+i][R0+keys.indexOf(k)]=1; }); });
+  keys.forEach((k,j)=>{ if(res[k].a) cap[R0+j][AH]=1; else cap[R0+j][T0]=1; });
+  cap[AH][T0] = aLimit ? aLimit : 999;
+  return maxflow(cap, S0, T0);
+}
+function scenePick(n){
+  const set=modelSet(), c=scfg();
+  const pool=set.list.filter(x=>helmetImgs(x).length);
+  n=Math.min(n, pool.length);
+  let best=null;
+  for(let t=0;t<300;t++){
+    const hats=shuffle(pool.slice()).slice(0,n), layers=hats.map(()=>Math.random()<0.5?2:3);
+    const m=sceneMaxPoints(hats, layers, c.aLimit);
+    if(!best || m>best.m) best={hats, layers, m};
+    if(m===n*3) break;
+  }
+  const looks=shuffle(Object.keys(SCENE_POS).filter(k=>k.startsWith('look'))), holds=shuffle(Object.keys(SCENE_POS).filter(k=>k.startsWith('hold')));
+  let li=0, hi=0;
+  return best.hats.map((x,i)=>{ const L=best.layers[i]; const imgs=helmetImgs(x);
+    return { idx:i+1, x, layer:L, scene: L===2 ? looks[li++%looks.length] : holds[hi++%holds.length], img: imgs[Math.floor(Math.random()*imgs.length)], segs:[], status:'pending', record:null }; });
+}
+function preloadImgs(urls){
+  return Promise.all(urls.map(u=>new Promise((ok,bad)=>{ const im=new Image(); const to=setTimeout(()=>bad(new Error('timeout')),20000);
+    im.onload=()=>{ clearTimeout(to); ok(); }; im.onerror=()=>{ clearTimeout(to); bad(new Error(u)); }; im.src=u; })));
+}
+/* 情境圖＋帽款照片 */
+function sceneStage(q, small){
+  const st=el('div','scene-stage'+(small?' small':''));
+  const bg=document.createElement('img'); bg.className='bg'; bg.src='img/scenes/'+q.scene+'.jpg'; bg.alt=''; st.appendChild(bg);
+  const p=SCENE_POS[q.scene]||{cx:.5,cy:.6,w:.4};
+  const hat=document.createElement('img'); hat.className='hat'+(q.layer===2?' on-shelf':''); hat.src=q.img; hat.alt=''; hat.draggable=false;
+  hat.style.width=(p.w*100)+'%'; hat.style.left=(p.cx*100)+'%';
+  if(p.by!=null){ hat.style.bottom=((1-p.by)*100)+'%'; hat.style.transform='translateX(-50%)'; }
+  else { hat.style.top=(p.cy*100)+'%'; hat.style.transform='translate(-50%,-50%)'; }
+  st.appendChild(hat);
+  st.setAttribute('role','img'); st.setAttribute('aria-label', small ? modelKey(q.x) : '情境圖');
+  return st;
+}
+/* 音量偵測（停頓評分用） */
+function sceneAudioSetup(){
+  SC.an=null;
+  try{ if(!SC.ac){ const AC=window.AudioContext||window.webkitAudioContext; SC.ac=new AC(); }
+    if(SC.ac.state==='suspended') SC.ac.resume().catch(()=>{});
+    const src=SC.ac.createMediaStreamSource(SC.stream); const an=SC.ac.createAnalyser(); an.fftSize=1024; src.connect(an);
+    SC.an=an; SC.buf=new Float32Array(an.fftSize); }catch(e){ SC.an=null; }
+}
+function sceneRms(){ if(!SC.an) return 0; SC.an.getFloatTimeDomainData(SC.buf); let s=0; for(let i=0;i<SC.buf.length;i++) s+=SC.buf[i]*SC.buf[i]; return Math.sqrt(s/SC.buf.length); }
+/* 有聲音的門檻：倒數期間量到的環境音（中位數）× 3，介於 0.015～0.06 */
+function sceneThreshold(){
+  const a=(SC.noise||[]).slice().sort((x,y)=>x-y); const floor=a.length?a[Math.floor(a.length*0.5)]:0.005;
+  return Math.min(0.06, Math.max(0.015, floor*3));
+}
+function vadTick(seg){
+  const v=seg.vad, now=(Date.now()-v.t0)/1000, voiced=sceneRms()>SC.thr;
+  if(!voiced){ v.runStart=null; return; }
+  if(v.runStart==null) v.runStart=now;
+  if(now - v.runStart < 0.1) return;                 // 連續 0.1 秒以上才算開口，避免雜音
+  if(v.onset==null) v.onset=v.runStart;
+  else if(v.lastVoice!=null && v.runStart - v.lastVoice > v.maxGap) v.maxGap = v.runStart - v.lastVoice;   // 講完之後的空白不算停頓
+  v.lastVoice=now;
+}
+function stopSceneStream(){
+  if(SC.stream){ SC.stream.getTracks().forEach(t=>t.stop()); SC.stream=null; }
+  if(SC.ac){ try{ SC.ac.close(); }catch(e){} SC.ac=null; } SC.an=null;
+}
+async function startScene(){
+  const c=scfg(); if(!c || sceneLeft()<=0 || tsBusy() || sceneBusy()) return;
+  const left=sceneLeft();
+  const msg=(c.dailyLimit?`今天還可以考 ${left} 次。\n按下確定就開始情境測驗，並算一次（中途中止也算）。\n`:'確定開始情境測驗？\n')+'請確認現在沒有客人、環境安靜。';
+  if(!confirm(msg)) return;
+  try{ const AC=window.AudioContext||window.webkitAudioContext; if(AC) SC.ac=new AC(); }catch(e){ SC.ac=null; }   // 要在按鈕事件裡建立，之後才能收音量
+  const fail=m=>{ stopSceneStream(); SC.phase='intro'; SC.error=m; renderScene(); };
+  if(!navigator.mediaDevices || !window.MediaRecorder) return fail('這台裝置的瀏覽器不支援錄音，請改用 Chrome。');
+  try{ SC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}); }
+  catch(e){ return fail(e && e.name==='NotAllowedError' ? '沒有麥克風權限。請點網址列左邊的圖示，把「麥克風」改成允許，再重新整理頁面。' : '找不到麥克風，請確認裝置後再試。'); }
+  const qs=scenePick(c.models||5);
+  SC.phase='loading'; SC.error=null; renderScene();
+  try{ await preloadImgs([...new Set(qs.map(q=>q.img).concat(qs.map(q=>'img/scenes/'+q.scene+'.jpg')))]); }
+  catch(e){ return fail('圖片載入失敗，請確認網路後再試（這次沒有算次數）。'); }
+  if(SC.phase!=='loading') return;   // 載入期間離開了
+  let r; try{ r=await api('sceneStart',{session:S.session, line:LINE}); }catch(e){ return fail('連不上伺服器，請確認網路後再試。'); }
+  if(!r.ok){
+    if(r.error==='session_expired'){ stopSceneStream(); SC.phase='intro'; expire(); return; }
+    if(r.error==='scene_limit'){ setSceneUsed(r.used); return fail(`今天的情境測驗已經考了 ${r.used} 次，達到每天 ${r.limit} 次的上限。`); }
+    return fail(r.error==='unknown_action' ? '後端還沒有更新到 1.8.0，請老闆先部署新版後端。' : '無法開始情境測驗，請稍後再試。');
+  }
+  setSceneUsed(r.used);
+  Object.assign(SC, { questions:qs, testId:r.testId, qi:0, si:0, appealSent:false, result:null, doneErr:null, armedAt:Date.now() });
+  sceneAudioSetup();
+  track('scene_start', null, {line:LINE, used:r.used, helmets: qs.map(q=>modelKey(q.x)+(q.layer===2?'/看':'/拿')).join('、')});
+  sceneNextHat();
+}
+function sceneNextHat(){
+  if(SC.qi>=SC.questions.length){ sceneFinish(); return; }
+  SC.si=0; SC.phase='ready'; SC.noise=[];
+  SC.readyLeft=Math.max(2, cfg().readySeconds||0); SC.readyEnd=Date.now()+SC.readyLeft*1000;
+  renderScene();
+  clearInterval(SC.tick);
+  SC.tick=setInterval(()=>{ lastActive=Date.now(); SC.noise.push(sceneRms());
+    const left=Math.ceil((SC.readyEnd-Date.now())/1000);
+    if(left<=0){ clearInterval(SC.tick); SC.thr=sceneThreshold(); sceneBeginSeg(); }
+    else if(left!==SC.readyLeft){ SC.readyLeft=left; sceneUpdateUI(); } }, 50);
+}
+function sceneBeginSeg(){
+  const q=SC.questions[SC.qi], c=scfg(), si=SC.si;
+  const limit = si===0 ? c.brandSec : c.featureSec;
+  const type=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4'].find(t=>MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+  const mr=new MediaRecorder(SC.stream, type?{mimeType:type}:undefined), chunks=[];
+  const seg={ limit, start:Date.now(), mr, chunks, vadOk: !!SC.an, vad:{ t0:Date.now(), onset:null, lastVoice:null, runStart:null, maxGap:0 } };
+  mr.ondataavailable=e=>{ if(e.data && e.data.size) chunks.push(e.data); };
+  mr.onstop=()=>{ seg.blob=new Blob(chunks,{type:mr.mimeType||'audio/webm'}); seg.stopped=true; sceneSegStopped(q); };
+  mr.start(500);
+  q.segs[si]=seg; SC.seg=seg; SC.phase='rec';
+  sceneUpdateUI();
+  clearInterval(SC.tick);
+  SC.tick=setInterval(()=>{ lastActive=Date.now(); vadTick(seg); if((Date.now()-seg.start)/1000>=limit) sceneEndSeg(); else sceneUpdateUI(); }, 50);
+}
+function sceneEndSeg(){
+  clearInterval(SC.tick);
+  const seg=SC.seg; if(!seg) return; SC.seg=null;
+  const q=SC.questions[SC.qi];
+  seg.dur=Math.min(seg.limit, (Date.now()-seg.start)/1000);
+  try{ seg.mr.stop(); }catch(e){ seg.blob=new Blob(seg.chunks); seg.stopped=true; sceneSegStopped(q); }
+  SC.si++;
+  if(SC.si<4) sceneBeginSeg();
+  else { SC.qi++; sceneNextHat(); }
+}
+function sceneSegStopped(q){ if(q.status==='pending' && q.segs.length===4 && q.segs.every(s=>s && s.stopped)) sceneSendEval(q); }
+function blobB64(b){ return b && b.size ? new Promise((ok,bad)=>{ const fr=new FileReader(); fr.onload=()=>ok(String(fr.result).split(',')[1]||''); fr.onerror=bad; fr.readAsDataURL(b); }) : Promise.resolve(''); }
+async function sceneSendEval(q){
+  q.status='sending';
+  try{
+    if(!q.payload) q.payload=await Promise.all(q.segs.map(async s=>({ audio: await blobB64(s.blob), mimeType: s.blob?s.blob.type:'', durationSec: s.dur, limitSec: s.limit,
+      onset: s.vadOk ? (s.vad.onset==null?null:Math.round(s.vad.onset*10)/10) : 0, maxGap: s.vadOk ? Math.round(s.vad.maxGap*10)/10 : 0 })));
+    const r=await api('sceneEval',{session:S.session, testId:SC.testId, qIndex:q.idx, line:LINE, helmet:modelKey(q.x), helmetCards:sceneGroups(q.x), layer:q.layer, scene:q.scene, segs:q.payload});
+    if(r.ok){ q.status='done'; q.record=r.record; }
+    else { q.status='error'; q.err = r.error==='session_expired' ? '登入已過期' : r.error==='ai_error' ? 'AI 判讀暫時失敗' : '判讀失敗'; }
+  }catch(e){ q.status='error'; q.err='連不上伺服器'; }
+  if(SC.phase==='waiting') sceneCheckDone(); else if(SC.phase==='result') renderScene();
+}
+function sceneFinish(){ clearInterval(SC.tick); stopSceneStream(); SC.phase='waiting'; renderScene(); sceneCheckDone(); }
+async function sceneCheckDone(){
+  if(SC.phase!=='waiting') return;
+  if(SC.questions.some(q=>q.status==='pending'||q.status==='sending')){ renderScene(); return; }
+  SC.phase='scoring';
+  await sceneSubmit();
+  SC.phase='result'; renderScene();
+}
+async function sceneSubmit(){
+  const missed=SC.questions.filter(q=>q.status==='error').length;
+  try{ const r=await api('sceneDone',{session:S.session, testId:SC.testId, models:SC.questions.length, missed});
+    if(r.ok && r.result){ SC.result=r.result; SC.doneErr=null; } else SC.doneErr='成績計算失敗'; }
+  catch(e){ SC.doneErr='連不上伺服器，成績還沒算出來'; }
+}
+function abortScene(reason){
+  const active=SC.phase==='ready'||SC.phase==='rec';
+  if(active && reason && SC.testId){
+    const where=`（第 ${SC.qi+1} / ${SC.questions.length} 頂）`;
+    track('scene_abort', null, reason+where);
+    api('sceneDone',{session:S.session, testId:SC.testId, interrupted:reason+where}).catch(()=>{});
+  }
+  clearInterval(SC.tick);
+  if(SC.seg){ try{ SC.seg.mr.onstop=null; SC.seg.mr.stop(); }catch(e){} SC.seg=null; }
+  stopSceneStream();
+  SC.phase='intro';
+}
+function interruptScene(reason){
+  if(SC.phase!=='ready' && SC.phase!=='rec') return;
+  if(Date.now()-(SC.armedAt||0) < 1500 || SC.confirming) return;
+  abortScene(reason);
+  SC.error='測驗中偵測到頁面被切換或被覆蓋，本次情境測驗已中止（這一次已計入次數）。';
+  renderScene();
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden') interruptScene('頁面被隱藏'); });
+addEventListener('blur', ()=>interruptScene('頁面被覆蓋'));
+addEventListener('pagehide', ()=>interruptScene('頁面被關閉'));
+
+function renderScene(){
+  if(currentMode!=='scene') return;   // 判讀中切到別頁：背景繼續判讀，不搶畫面
+  app.textContent='';
+  const wrap=el('div','practice scene'); app.appendChild(wrap);
+  if(SC.phase==='history') return renderHistory(wrap, ()=>{ SC.phase='intro'; renderScene(); });
+  if(SC.phase==='ready'||SC.phase==='rec') return sceneQuestion(wrap);
+  if(SC.phase==='waiting'||SC.phase==='scoring') return sceneWaiting(wrap);
+  if(SC.phase==='result') return sceneResult(wrap);
+  return sceneIntro(wrap);
+}
+function sceneIntro(wrap){
+  const c=scfg();
+  const bar=el('div','speak-top'); const hb=el('button','hist-btn','我的測驗紀錄・複查結果'); hb.type='button';
+  hb.onclick=()=>{ SC.phase='history'; renderScene(); window.scrollTo(0,0); }; bar.appendChild(hb); wrap.appendChild(bar);
+  if(tsBusy()){ const p=el('p','info',`${TS.mode==='exam'?'正式測驗':'練習測驗'}還在進行或 AI 判讀中，完成後才能開始情境測驗。`); p.style.marginBottom='14px'; wrap.appendChild(p); }
+  const card=el('div','card scene-card');
+  const h=el('div','bhead'); h.appendChild(el('span',null,'情境測驗')); h.appendChild(el('span','scene-tag','看圖作答')); card.appendChild(h);
+  if(!modelSet()){ card.appendChild(el('p','muted','這個主題還沒有情境測驗。')); wrap.appendChild(card); return; }
+  if(!c){ card.appendChild(el('p','muted','情境測驗需要新版後端（1.8.0）。請老闆部署後重新整理頁面。')); wrap.appendChild(card); return; }
+  const n=c.models||5;
+  const ul=el('ul','rules-list');
+  [`一次 ${n} 頂帽款，畫面上只有客人和帽子的圖，沒有文字提示。`,
+   `看圖判斷情境：客人站著「看」貨架上的帽子、還沒碰到 → 講基本版（快而且短）；客人把帽子「拿起來」→ 講進階版。`,
+   `每頂分 4 段，時間到自動換下一段（說完也可以按「下一段」）：① 說出廠牌和型號 ${c.brandSec} 秒 → ② ③ ④ 各講這頂帽子的一個特性，各 ${c.featureSec} 秒。`,
+   `一個特性要講出卡片名稱，加上其中一個正確要點，才算 1 分；滿分 ${n*3} 分。廠牌型號另外計分（${n} 頂答對幾頂），認錯帽款不影響後面的特性分數。`,
+   `同一張卡的同一版（基本版或進階版）整場只算一次，重複的不給分。`+(c.aLimit?`A 類（通用屬性）整場最多算 ${c.aLimit} 個。`:''),
+   `講了這頂帽子沒有的特性：那一項 0 分，再扣 ${c.wrongPenalty} 分。`,
+   `每一段開始後超過 ${c.startSec} 秒還沒開口，扣 ${c.latePenalty} 分；講到一半停超過 ${c.gapSec} 秒，那一項不計分（就算講對）。`,
+   c.dailyLimit ? `每人每天最多 ${c.dailyLimit} 次。按下開始就算一次，中途中止、放棄或沒考完也算。` : `不限次數。`,
+   `測驗中不能切到別的 App 或分頁、不能拉下通知列，否則測驗中止，而且這一次照樣算。`].forEach(t=>ul.appendChild(el('li',null,t)));
+  card.appendChild(ul);
+  card.appendChild(el('p','fhint','請在沒有客人的時候測驗，對著平板正常音量說話。可以先到「帽款」頁複習每頂帽子的特性。'));
+  const left=sceneLeft();
+  if(c.dailyLimit){ const q=el('p','exam-quota'); q.append('今天還可以考 '); q.appendChild(el('b',null,String(left))); q.append(` / ${c.dailyLimit} 次`); card.appendChild(q); }
+  const go=el('button','rec-btn scene-go', SC.phase==='loading'?'圖片載入中…':'開始情境測驗'); go.type='button'; go.onclick=startScene;
+  go.disabled = left<=0 || tsBusy() || SC.phase==='loading';
+  const box=el('div','rec-area'); box.appendChild(go); card.appendChild(box);
+  if(left<=0) card.appendChild(el('p','muted','今天的情境測驗次數已經用完，明天再來；今天可以先到「帽款」頁練習。'));
+  if(SC.error){ card.appendChild(el('p','err',SC.error)); SC.error=null; }
+  wrap.appendChild(card);
+}
+function sceneQuestion(wrap){
+  const q=SC.questions[SC.qi];
+  const pr=el('div','progress');
+  const lab=el('span'); lab.appendChild(el('span','scene-tag','情境測驗')); lab.append(` 第 ${q.idx} / ${SC.questions.length} 頂`); pr.appendChild(lab);
+  const quit=el('button','reset','放棄測驗'); quit.type='button';
+  quit.onclick=()=>{ SC.confirming=true; const yes=confirm('放棄這次情境測驗？放棄後這一次仍然算在今天的次數裡。'); SC.confirming=false; SC.armedAt=Date.now(); if(!yes) return; abortScene('自行放棄'); renderScene(); };
+  pr.appendChild(quit); wrap.appendChild(pr);
+  const bar=el('div','bar seg-bar'); SC.questions.forEach((x,i)=>{ const s=el('i', i<SC.qi?'done':i===SC.qi?'now':''); s.style.flexGrow=1; bar.appendChild(s); }); wrap.appendChild(bar);
+  wrap.appendChild(sceneStage(q));
+  const pips=el('div','seg-pips'); pips.id='sc-pips'; SCENE_SEGS.forEach(t=>pips.appendChild(el('span',null,t))); wrap.appendChild(pips);
+  const area=el('div','rec-area scene-area'); area.id='sc-area'; wrap.appendChild(area);
+  const acts=el('div','actions one'); const nx=el('button','ok','說完了，下一段'); nx.type='button'; nx.id='sc-next'; nx.onclick=sceneEndSeg; acts.appendChild(nx); wrap.appendChild(acts);
+  sceneUpdateUI();
+}
+function sceneUpdateUI(){
+  const area=document.getElementById('sc-area'); if(!area) return;
+  const pips=document.getElementById('sc-pips'), nx=document.getElementById('sc-next');
+  [...pips.children].forEach((s,i)=>{ s.className = SC.phase==='rec' ? (i<SC.si?'done':i===SC.si?'now':'') : ''; });
+  area.textContent='';
+  if(SC.phase==='ready'){
+    area.appendChild(el('div','ready-n',String(SC.readyLeft))); area.appendChild(el('p','fhint','看清楚圖片，倒數結束就開始錄音'));
+    if(nx){ nx.disabled=true; nx.textContent='說完了，下一段'; }
+  } else if(SC.seg){
+    const left=Math.max(0, SC.seg.limit-(Date.now()-SC.seg.start)/1000);
+    const row=el('div','scene-timer');
+    row.appendChild(el('div','rec-timer'+(left<=3?' low':''), Math.ceil(left)+' 秒'));
+    const tb=el('div','timebar'); const fill=el('i'); fill.style.width=(left/SC.seg.limit*100)+'%'; if(left<=3) fill.className='low'; tb.appendChild(fill); row.appendChild(tb);
+    area.appendChild(row); area.appendChild(el('p','fhint','● 錄音中'));
+    if(nx){ nx.disabled=false; nx.textContent = SC.si<3 ? '說完了，下一段' : (SC.qi+1<SC.questions.length ? '說完了，下一頂' : '說完了，交卷'); }
+  }
+}
+function sceneWaiting(wrap){
+  const settled=SC.questions.filter(q=>q.status==='done'||q.status==='error').length;
+  const card=el('div','card speak-card'); const area=el('div','rec-area');
+  area.appendChild(el('div','spinner')); area.appendChild(el('p','fhint', SC.phase==='scoring' ? '計算成績中…' : `AI 判讀中…已完成 ${settled} / ${SC.questions.length} 頂`));
+  area.appendChild(el('p','muted','可以先去「閱讀」或「帽款」，判讀會在背景繼續，回到「情境」就能看到成績；請不要登出或關閉網頁。'));
+  card.appendChild(area); wrap.appendChild(card);
+}
+function fmtScore(n){ return String(Math.round(n*10)/10); }
+function sceneResult(wrap){
+  const R=SC.result, c=scfg()||{};
+  const head=el('div','card result-head');
+  head.appendChild(el('span','scene-tag','情境測驗成績'));
+  if(R){
+    const sc=el('div','score'+(R.score===R.max?' full':'')); sc.appendChild(el('span','score-n',fmtScore(R.score)+' / '+R.max));
+    sc.appendChild(el('span','score-t',`分・廠牌型號答對 ${R.brand} / ${SC.questions.length} 頂`)); head.appendChild(sc);
+    head.appendChild(el('p','fhint',`特性得分 ${R.points} 分`+(R.penalty?`，扣分 ${fmtScore(R.penalty)} 分（開口太慢或講了帽子沒有的特性）`:'')+(c.aLimit?`；A 類用了 ${R.aCount} / ${c.aLimit} 個`:'')+'。'));
+  }
+  if(SC.doneErr){ head.appendChild(el('p','err',SC.doneErr+'。')); const b=el('button','again','重新計算成績'); b.type='button'; b.onclick=async()=>{ b.disabled=true; await sceneSubmit(); renderScene(); }; head.appendChild(b); }
+  const errs=SC.questions.filter(q=>q.status==='error');
+  if(errs.length) head.appendChild(el('p','err',`有 ${errs.length} 頂判讀失敗，總分還沒算進去，請按該頂的「重新判讀」。`));
+  head.appendChild(el('p','fhint','判斷有誤的地方可以勾選「申請複查」，最後一起送出，由老闆和店長聽錄音判定。'));
+  wrap.appendChild(head);
+  const rows={}; ((R&&R.rows)||[]).forEach(r=>{ rows[r.q+'-'+r.seg]=r; });
+  SC.questions.forEach(q=>{
+    const box=el('div','card speak-result q-result scene-q');
+    const h=el('div','bhead q-head'); h.appendChild(el('b',null,`第 ${q.idx} 頂`)); h.appendChild(el('span',null,modelKey(q.x)));
+    h.appendChild(el('span','chip', q.layer===2?'看著帽子・基本版':'拿起帽子・進階版'));
+    box.appendChild(h);
+    const top=el('div','scene-q-top'); top.appendChild(sceneStage(q,true));
+    const rv=el('div','scene-q-ans'); rv.appendChild(el('div','subhead','這頂帽子可以講的特性'));
+    const f=featsEl(q.x); (modelSet().common||[]).filter(id=>BY[id]).forEach(id=>f.appendChild(featLink(id))); rv.appendChild(f);
+    top.appendChild(rv); box.appendChild(top);
+    if(q.status==='error'){
+      box.appendChild(el('p','err',(q.err||'判讀失敗')+'。'));
+      const re=el('button','again','重新判讀'); re.type='button'; re.onclick=async()=>{ re.disabled=true; re.textContent='判讀中…'; await sceneSendEval(q); if(q.status==='done') await sceneSubmit(); renderScene(); }; box.appendChild(re);
+    } else if(q.status==='sending'){ box.appendChild(el('p','muted','判讀中…')); }
+    else if(q.record){
+      const ul=el('ul','points scene-segs');
+      q.record.segs.forEach((d,i)=>{
+        const r=rows[q.idx+'-'+(i+1)]||{score:d.hit?1:0, minus:0, notes:[]};
+        const ok=r.score>0;
+        const li=el('li', ok?'hit':'miss'); li.appendChild(el('span','mark', ok?'✓':'✗'));
+        const tx=el('div');
+        const t=el('div','pt'); t.appendChild(el('span','seg-name',SCENE_SEGS[i]+'　'));
+        t.append(i===0 ? (d.said?`你說：${d.said}`:'沒有聽到帽款') : (d.cardId?`${d.cardId} ${d.cardName}`:'沒有判斷出特性'));
+        t.appendChild(el('span','seg-score', (ok?'+1':'0')+(r.minus?`　−${fmtScore(r.minus)}`:'')));
+        tx.appendChild(t);
+        const notes=(r.notes||[]).slice(); if(i>0 && ok && d.pointText) notes.push('講到：'+d.pointText);
+        if(notes.length) tx.appendChild(el('div','why seg-note',notes.join('；')));
+        if(d.reason) tx.appendChild(el('div','why',d.reason));
+        if(d.transcript) tx.appendChild(el('div','why seg-tr','「'+d.transcript+'」'));
+        if(!ok || r.minus){ const lab=el('label','appeal-chk'); const cb=document.createElement('input'); cb.type='checkbox'; cb.dataset.rec=q.record.id; cb.dataset.pt=i+1; cb.disabled=!!SC.appealSent; lab.appendChild(cb); lab.appendChild(document.createTextNode('判斷有誤，申請複查')); tx.appendChild(lab); }
+        li.appendChild(tx); ul.appendChild(li); });
+      box.appendChild(ul);
+      if(q.record.violations && q.record.violations.length){ const v=el('div','warn'); v.appendChild(el('b',null,'用語提醒')); const u=el('ul'); q.record.violations.forEach(t=>u.appendChild(el('li',null,t))); v.appendChild(u); box.appendChild(v); }
+      if(q.record.summary){ const m=el('div','speak-meta'); m.appendChild(kv('建議',q.record.summary)); box.appendChild(m); }
+    }
+    wrap.appendChild(box);
+  });
+  appealBoxEl(wrap, SC);
+  const acts=el('div','actions'); const back=el('button','again','回到情境測驗'); back.type='button'; back.onclick=()=>{ SC.phase='intro'; renderScene(); window.scrollTo(0,0); };
+  const hb=el('button','again','我的測驗紀錄'); hb.type='button'; hb.onclick=()=>{ SC.phase='history'; renderScene(); window.scrollTo(0,0); };
+  acts.appendChild(back); acts.appendChild(hb); wrap.appendChild(acts);
+}
+/* 情境測驗的複查送出（和練習／正式測驗的寫法相同，送同一個 speechAppeal） */
+function appealBoxEl(wrap, st){
+  const ap=el('div','card appeal-box');
+  ap.appendChild(el('div','bhead')).appendChild(el('span',null,'送出複查'));
+  const ta=document.createElement('textarea'); ta.rows=2; ta.placeholder='補充說明（可不填）'; ta.disabled=!!st.appealSent; ap.appendChild(ta);
+  const msg=el('p','info', st.appealSent?'已送出複查。老闆或店長回覆後，可以在「我的測驗紀錄・複查結果」看到。':''); msg.hidden=!st.appealSent;
+  const send=el('button','primary','送出勾選的複查'); send.type='button'; send.disabled=!!st.appealSent;
+  send.onclick=async()=>{
+    const checks=[...wrap.querySelectorAll('.appeal-chk input:checked')];
+    if(!checks.length){ msg.textContent='請先勾選要複查的項目。'; msg.hidden=false; return; }
+    const byRec={}; checks.forEach(c=>{ (byRec[c.dataset.rec] ||= []).push(Number(c.dataset.pt)); });
+    send.disabled=true;
+    try{ const r=await api('speechAppeal',{session:S.session, testId:st.testId, items:Object.keys(byRec).map(k=>({recordId:k, points:byRec[k]})), text:ta.value.trim()});
+      if(r.ok){ st.appealSent=true; renderScene(); return; } msg.textContent='送出失敗，請稍後再試。'; }
+    catch(e){ msg.textContent='連不上伺服器，請稍後再試。'; }
+    msg.hidden=false; send.disabled=false; };
+  ap.appendChild(send); ap.appendChild(msg); wrap.appendChild(ap);
 }
 
 /* ---------------- 首頁 ---------------- */
@@ -1375,7 +1851,8 @@ function renderHome(){
      ['#practice','練習','隨機抽卡，說完再翻面',''],
      ...(MODELS[l.id] ? [['#models','帽款',`${MODELS[l.id].list.length} 頂帽子各有哪些特性`,'']] : []),
      ['#speak','口說','練習測驗・自己選範圍',''],
-     ['#exam','測驗', c.examDailyLimit ? `正式測驗・今天剩 ${left}/${c.examDailyLimit} 次` : '正式測驗','go-exam']].forEach(([h,name,desc,cls])=>{
+     ['#exam','測驗', c.examDailyLimit ? `正式測驗・今天剩 ${left}/${c.examDailyLimit} 次` : '正式測驗','go-exam'],
+     ...(MODELS[l.id] ? [['#scene','情境', !scfg() ? '情境測驗・看圖認帽款' : scfg().dailyLimit ? `情境測驗・今天剩 ${sceneLeft(l.id)}/${scfg().dailyLimit} 次` : '情境測驗・看圖認帽款','go-scene']] : [])].forEach(([h,name,desc,cls])=>{
       const a = el('a',cls); a.href=h; a.appendChild(el('b',null,name)); a.appendChild(el('span',null,desc));
       a.onclick = e=>{ e.preventDefault(); openTopic(l.id, h); };
       go.appendChild(a); });
@@ -1393,11 +1870,13 @@ function route(){
   if(!S || !DATA) return;
   const h = location.hash.slice(1);
   if((currentMode==='speak'||currentMode==='exam') && h!==currentMode && (TS.phase==='ready'||TS.phase==='rec')) abortTest(currentMode==='exam'?'離開測驗頁面':'離開口說頁面');
+  if(currentMode==='scene' && h!=='scene'){ if(SC.phase==='ready'||SC.phase==='rec') abortScene('離開情境測驗頁面'); else if(SC.phase==='loading') SC.phase='intro'; }
   if(h==='' || h==='home'){ currentMode='home'; document.onkeydown=null; renderHome(); }
   else if(h==='practice'){ currentMode='practice'; renderPractice(); }
   else if(h==='models'){ currentMode='models'; document.onkeydown=null; if(currentMode!==lastModelsMode) track('open_models'); renderModels(); }
   else if(h==='speak'){ currentMode='speak'; document.onkeydown=null; if(TS.phase==='history') TS.phase='intro'; renderSpeak(); }
   else if(h==='exam'){ currentMode='exam'; document.onkeydown=null; if(TS.phase==='history') TS.phase='intro'; renderSpeak(); }
+  else if(h==='scene' && modelSet()){ currentMode='scene'; document.onkeydown=null; if(SC.phase==='history') SC.phase='intro'; renderScene(); }
   else { currentMode='read'; document.onkeydown=null; renderRead(BY[h]||h==='rules'?h:(h==='intro'?'intro':null)); }
   const home = currentMode==='home';
   document.getElementById('modes').hidden = home;
@@ -1409,6 +1888,8 @@ function route(){
   lastModelsMode = currentMode;
   document.getElementById('m-speak').setAttribute('aria-current', currentMode==='speak'?'page':'false');
   document.getElementById('m-exam').setAttribute('aria-current', currentMode==='exam'?'page':'false');
+  document.getElementById('m-scene').setAttribute('aria-current', currentMode==='scene'?'page':'false');
+  document.getElementById('m-scene').hidden = !modelSet();
   window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);

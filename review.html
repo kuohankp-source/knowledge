@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>線上複查｜店內知識系統</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{
+  --bg:#F2F4F1; --surface:#FFFFFF; --ink:#1B2420; --muted:#5A6660; --line:#D4DBD6; --line-strong:#9AA79F;
+  --must:#2C7A57; --must-soft:#E2F0E8; --adv:#5644B0; --adv-soft:#ECE9FA; --red:#B3261E; --red-soft:#FBE9E7;
+  --amber:#8A5A00; --amber-soft:#FFF3D6; --focus:#2F6FDB;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-code:"Space Grotesk","Noto Sans TC",ui-sans-serif,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121815; --surface:#1B2320; --ink:#E6ECE8; --muted:#A1ADA6; --line:#2F3B35; --line-strong:#5B6862;
+  --must:#6CC79B; --must-soft:#1D3328; --adv:#A99BF2; --adv-soft:#27233D; --red:#F2B8B5; --red-soft:#3A1F1D;
+  --amber:#F0C66B; --amber-soft:#3A2F17; --focus:#7FA8F0; color-scheme:dark;}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.65}
+button,select,textarea{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.hin{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.store{font-size:13px;color:var(--muted)}
+.brand{font-weight:900;font-size:18px}
+main{max-width:860px;margin:0 auto;padding:16px 16px 140px}
+h2{font-size:17px;margin:22px 0 10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.err{color:var(--red);font-weight:700}
+.ok-msg{background:var(--must-soft);color:var(--must);border-radius:10px;padding:10px 14px;font-weight:700}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;margin-right:6px;vertical-align:2px}
+.tag.exam{background:var(--red-soft);color:var(--red)}
+.tag.scene{background:var(--adv-soft);color:var(--adv)}
+.tag.ap{background:var(--amber-soft);color:var(--amber)}
+.tag.done{background:var(--must-soft);color:var(--must)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);
+  border-radius:12px;padding:12px 14px;margin:8px 0;cursor:pointer}
+.row:hover{border-color:var(--line-strong)}
+.row .who{font-weight:700}
+.row .score{font-family:var(--f-code);font-weight:700;white-space:nowrap}
+.back{background:none;border:0;color:var(--focus);padding:4px 0;cursor:pointer;font-weight:700}
+.sum{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:15px}
+.sum .k{color:var(--muted)}
+.q-head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;margin-bottom:8px}
+.q-head b{font-size:16px}
+.chip{font-size:12px;border:1px solid var(--line-strong);border-radius:999px;padding:0 8px;color:var(--muted)}
+ul.pts{list-style:none;margin:6px 0;padding:0}
+ul.pts li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+ul.pts li:first-child{border-top:0}
+ul.pts li.ap{background:var(--amber-soft);margin:0 -10px;padding:8px 10px;border-radius:8px}
+.mark{font-weight:900;width:1.2em;flex:none;text-align:center}
+.mark.y{color:var(--must)} .mark.n{color:var(--red)}
+.why{font-size:13px;color:var(--muted)}
+.tr{font-size:13px;color:var(--muted);font-style:italic}
+.orig{font-family:var(--f-code);font-weight:700;white-space:nowrap}
+.edit{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:8px}
+.edit label{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+select{border:1px solid var(--line-strong);border-radius:8px;padding:4px 8px;background:var(--surface)}
+textarea{width:100%;min-height:58px;border:1px solid var(--line-strong);border-radius:8px;padding:8px 10px;background:var(--surface);resize:vertical}
+.fld{margin-top:10px}
+.fld>span{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:3px}
+.play{border:1px solid var(--line-strong);background:var(--surface);border-radius:8px;padding:3px 10px;font-size:13px;cursor:pointer}
+audio{height:34px;max-width:100%;vertical-align:middle}
+.seg{border-top:1px solid var(--line);padding:10px 0}
+.seg:first-of-type{border-top:0}
+.seg.ap{background:var(--amber-soft);margin:0 -10px;padding:10px;border-radius:8px}
+.seg-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.seg-name{font-weight:700}
+.changed{color:var(--adv);font-weight:700}
+details.other>summary{cursor:pointer;color:var(--muted);font-weight:700;margin:16px 0 4px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+.bin{max-width:860px;margin:0 auto;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.total{font-size:15px}
+.total b{font-family:var(--f-code);font-size:20px}
+.save{margin-left:auto;background:var(--must);color:#fff;border:0;border-radius:10px;padding:10px 20px;font-weight:700;cursor:pointer}
+.save:disabled{opacity:.5;cursor:default}
+.note-card textarea{min-height:72px}
+@media (prefers-color-scheme:dark){.save{color:#0E1512}}
+</style>
+</head>
+<body>
+<header><div class="hin"><span class="brand">線上複查</span><span class="store">店內知識系統・戴上安全帽／真田騎士用品</span></div></header>
+<main id="app"><p class="muted">載入中…</p></main>
+<div class="bar" id="bar" hidden><div class="bin">
+  <div class="total" id="total"></div>
+  <button class="save" id="save" type="button">儲存複查結果</button>
+</div></div>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbzhPhjzsmxwNCROBO6h3sHrx2F-BlFjlUU8KirEkc3CZqWevjHK9zkt7P0HzhlvkM4d/exec';
+const SEG = ['廠牌型號','特性一','特性二','特性三'];
+const app = document.getElementById('app'), bar = document.getElementById('bar');
+let KEY = '', D = null, dirty = false;
+
+function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+function fmt(n){ return String(Math.round(Number(n)*10)/10); }
+function hashParams(){ const o={}; location.hash.replace(/^#/,'').split('&').forEach(p=>{ const i=p.indexOf('='); if(i>0) o[p.slice(0,i)]=decodeURIComponent(p.slice(i+1)); }); return o; }
+async function api(action, body={}){
+  const res = await fetch(API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action, key:KEY, ...body})});
+  return res.json();
+}
+function errText(r){
+  if(r && r.error==='review_key') return '連結已失效或不正確（複查鑰匙可能已經更換）。請用最新的複查通知信開啟，或請老闆在 Apps Script 執行 reviewLink() 取得新連結。';
+  if(r && r.error==='unknown_action') return '後端還沒有更新到 1.8.0，請先部署新版後端。';
+  if(r && r.error==='not_found') return '找不到這次測驗的資料。';
+  return '讀取失敗，請稍後再試。'+(r&&r.error?'（'+r.error+'）':'');
+}
+function tagEl(mode){ return el('span','tag '+(mode==='情境'?'scene':'exam'), mode==='情境'?'情境測驗':'正式測驗'); }
+function go(testId){
+  if(dirty && !confirm('還有沒儲存的修改，確定要離開？')) return false;
+  dirty=false; location.hash = 'k='+encodeURIComponent(KEY)+(testId?'&t='+encodeURIComponent(testId):''); return true;
+}
+window.addEventListener('beforeunload', e=>{ if(dirty){ e.preventDefault(); e.returnValue=''; } });
+window.addEventListener('hashchange', route);
+
+function route(){
+  const p = hashParams(); KEY = p.k || '';
+  bar.hidden = true; window.scrollTo(0,0);
+  if(!KEY){ app.textContent=''; app.appendChild(el('p','err','請從複查通知信裡的連結開啟這個頁面。')); return; }
+  if(p.t) renderDetail(p.t); else renderList();
+}
+
+/* ---------- 清單 ---------- */
+async function renderList(){
+  app.textContent=''; app.appendChild(el('p','muted','載入中…'));
+  let r; try{ r = await api('reviewList'); }catch(e){ app.textContent=''; app.appendChild(el('p','err','連不上伺服器，請確認網路後重新整理。')); return; }
+  app.textContent='';
+  if(!r.ok){ app.appendChild(el('p','err',errText(r))); return; }
+  app.appendChild(el('p','muted small','正式測驗與情境測驗的複查申請。點一筆進去聽錄音、改分數、寫評語。練習測驗的複查仍在試算表處理。'));
+  const sec = (title, list, empty)=>{
+    app.appendChild(el('h2',null,title+'（'+list.length+'）'));
+    if(!list.length){ app.appendChild(el('p','muted',empty)); return; }
+    list.forEach(x=>{
+      const b=el('button','row'); b.type='button';
+      const l=el('div'); const top=el('div'); top.appendChild(tagEl(x.mode)); top.appendChild(el('span','who',x.name+'（'+x.code+'）')); l.appendChild(top);
+      l.appendChild(el('div','muted small','測驗 '+x.time+'・申請 '+x.appealed+(x.mode==='情境'?' 頂':' 題')+(x.appealTime?'・申請時間 '+x.appealTime:'')+(x.state==='done'&&x.reviewedAt?'・複查 '+x.reviewedAt:'')));
+      b.appendChild(l);
+      const sc = x.reviewedHit!=='' ? fmt(x.hit)+' → '+fmt(x.reviewedHit) : (x.hit!==''?fmt(x.hit):'—');
+      b.appendChild(el('span','score', sc+(x.total!==''?' / '+x.total:'')));
+      b.onclick=()=>go(x.testId);
+      app.appendChild(b);
+    });
+  };
+  sec('待處理', r.pending, '目前沒有待處理的複查。');
+  sec('最近已處理', r.done, '還沒有處理過的複查。');
+}
+
+/* ---------- 錄音 ---------- */
+function playBtn(recordId, seg){
+  const wrap=el('span'); const b=el('button','play','▶ 聽錄音'); b.type='button';
+  b.onclick=async()=>{
+    b.disabled=true; b.textContent='載入中…';
+    try{ const r=await api('reviewAudio',{recordId, seg});
+      if(!r.ok){ b.textContent=r.error==='no_audio'?'沒有錄音檔':'載入失敗'; return; }
+      const bin=atob(r.data), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+      const a=document.createElement('audio'); a.controls=true; a.src=URL.createObjectURL(new Blob([u],{type:r.mime}));
+      wrap.replaceChildren(a); a.play().catch(()=>{});
+    }catch(e){ b.textContent='載入失敗'; b.disabled=false; }
+  };
+  wrap.appendChild(b); return wrap;
+}
+
+/* ---------- 明細 ---------- */
+async function renderDetail(testId){
+  app.textContent=''; app.appendChild(el('p','muted','載入中…'));
+  let r; try{ r = await api('reviewGet',{testId}); }catch(e){ app.textContent=''; app.appendChild(el('p','err','連不上伺服器，請確認網路後重新整理。')); return; }
+  app.textContent='';
+  const back=el('button','back','← 回到複查清單'); back.type='button'; back.onclick=()=>go(''); app.appendChild(back);
+  if(!r.ok){ app.appendChild(el('p','err',errText(r))); return; }
+  D = r; dirty=false;
+  const t=r.test, scene=t.mode==='情境';
+  // 每題的編輯狀態
+  r.items.forEach(it=>{
+    it.ap = it.appealPoints.length>0;
+    it.reply0 = it.reply;
+    if(scene){
+      it.cur = it.scores.map((s,i)=>{ const d=(it.reviewDetail||[]).find(x=>Number(x.seg)===i+1); return d?{score:Number(d.score),minus:Number(d.minus)}:{score:s.score,minus:s.minus}; });
+      it.cur0 = JSON.stringify(it.cur);
+    } else {
+      it.val = it.reviewedHit!=='' ? it.reviewedHit : it.hit; it.val0 = it.val;
+    }
+  });
+
+  const sc=el('div','card');
+  const h=el('div','q-head'); h.appendChild(tagEl(t.mode)); h.appendChild(el('b',null,t.name+'（'+t.code+'）')); sc.appendChild(h);
+  const sum=el('div','sum');
+  const kv=(k,v)=>{ sum.appendChild(el('span','k',k)); sum.appendChild(el('span',null,v)); };
+  kv('測驗時間', t.time+(t.stage?'・'+t.stage:''));
+  kv('原本分數', fmt(t.hit)+' / '+t.total+(scene && t.penalty?'（含扣分 '+fmt(t.penalty)+'）':''));
+  if(scene && t.brandHit) kv('廠牌型號', '答對 '+t.brandHit+' 頂'+(t.reviewedBrand?'（複查後 '+t.reviewedBrand+'）':''));
+  if(t.reviewedHit!=='') kv('複查後分數', fmt(t.reviewedHit)+' / '+t.total+(t.reviewedAt?'（'+t.reviewedAt+'）':''));
+  if(t.status && t.status!=='完成') kv('狀態', t.status);
+  sc.appendChild(sum);
+  const atext=[...new Set(r.items.map(x=>x.appealText).filter(Boolean))];
+  if(atext.length){ const p=el('p'); p.appendChild(el('b',null,'同仁的補充說明：')); p.append(atext.join('／')); sc.appendChild(p); }
+  if(t.reviewedAt) sc.appendChild(el('p','muted small','這次測驗已經複查過；修改後再儲存會覆蓋上一次的複查結果。'));
+  sc.appendChild(el('p','muted small', scene
+    ? '黃底是同仁申請複查的段落。每一段可以改「得分」和「扣分」，整次總分會自動重算。改判時請一併考慮重複（同卡同版只算一次）與 A 類上限。'
+    : '黃底是同仁申請複查的要點。填寫每一題「複查後得分」，整次總分會自動重算。'));
+  app.appendChild(sc);
+
+  const main=r.items.filter(x=>x.ap), other=r.items.filter(x=>!x.ap);
+  main.forEach(it=>app.appendChild(scene?sceneItem(it):examItem(it)));
+  if(other.length){
+    const det=el('details','other'); det.appendChild(el('summary',null,'其他'+(scene?'帽子':'題目')+'（沒有申請複查，'+other.length+(scene?' 頂':' 題')+'）'));
+    other.forEach(it=>det.appendChild(scene?sceneItem(it):examItem(it))); app.appendChild(det);
+  }
+  const nc=el('div','card note-card'); const f=el('label','fld'); f.appendChild(el('span',null,'給同仁的整體評語（會顯示在「我的測驗紀錄」）'));
+  const ta=el('textarea'); ta.value=t.note||''; ta.maxLength=500; ta.oninput=()=>{ dirty=true; }; f.appendChild(ta); nc.appendChild(f); app.appendChild(nc);
+  D.noteEl = ta;
+  bar.hidden=false; updateTotal();
+  const save=document.getElementById('save'); save.disabled=false; save.textContent='儲存複查結果'; save.onclick=doSave;
+}
+
+function replyField(it){
+  const f=el('label','fld'); f.appendChild(el('span',null,'回覆同仁（這一'+(D.test.mode==='情境'?'頂':'題')+'）'));
+  const ta=el('textarea'); ta.value=it.reply||''; ta.maxLength=300; ta.placeholder='例如：聽錄音確認有講到，加回 1 分';
+  ta.oninput=()=>{ it.reply=ta.value; dirty=true; }; f.appendChild(ta); return f;
+}
+
+function examItem(it){
+  const c=el('div','card');
+  const h=el('div','q-head'); h.appendChild(el('b',null,'Q'+it.qIndex)); h.appendChild(el('span',null,it.cardId+' '+it.cardName));
+  h.appendChild(el('span','chip',it.layer===2?'基本版':'進階版')); if(it.ap) h.appendChild(el('span','tag ap','申請複查'));
+  if(it.reviewedAt) h.appendChild(el('span','tag done','已複查')); c.appendChild(h);
+  const ul=el('ul','pts');
+  it.details.forEach((d,i)=>{
+    const li=el('li', it.appealPoints.indexOf(i+1)>=0?'ap':''); li.appendChild(el('span','mark '+(d.hit?'y':'n'), d.hit?'✓':'✗'));
+    const x=el('div'); x.appendChild(el('div',null,(i+1)+'. '+d.point)); if(d.reason) x.appendChild(el('div','why','AI：'+d.reason));
+    if(it.appealPoints.indexOf(i+1)>=0) x.appendChild(el('div','why','★ 同仁申請複查這一點'));
+    li.appendChild(x); ul.appendChild(li); });
+  c.appendChild(ul);
+  if(it.violations) c.appendChild(el('div','why','用語提醒：'+it.violations));
+  if(it.transcript){ const dt=el('details'); dt.appendChild(el('summary','why','AI 聽到的內容')); dt.appendChild(el('div','tr','「'+it.transcript+'」')); c.appendChild(dt); }
+  const ed=el('div','edit');
+  if(it.audio) ed.appendChild(playBtn(it.id,0)); else ed.appendChild(el('span','muted small','沒有錄音檔'));
+  ed.appendChild(el('span','orig','AI 原判 '+it.hit+' / '+it.total));
+  const lab=el('label',null,'複查後得分 '); const sel=el('select');
+  for(let v=0; v<=it.total; v++){ const o=el('option',null,String(v)); o.value=v; sel.appendChild(o); }
+  sel.value=String(it.val); sel.onchange=()=>{ it.val=Number(sel.value); dirty=true; updateTotal(); };
+  lab.appendChild(sel); lab.append(' / '+it.total); ed.appendChild(lab);
+  c.appendChild(ed); c.appendChild(replyField(it));
+  return c;
+}
+
+function sceneItem(it){
+  const c=el('div','card');
+  const h=el('div','q-head'); h.appendChild(el('b',null,'第 '+it.qIndex+' 頂')); h.appendChild(el('span',null,it.helmet||it.cardName));
+  h.appendChild(el('span','chip',it.layer===3?'拿起帽子・進階版':'看著帽子・基本版')); if(it.ap) h.appendChild(el('span','tag ap','申請複查'));
+  if(it.reviewedAt) h.appendChild(el('span','tag done','已複查')); c.appendChild(h);
+  const net=el('div','orig'); c.appendChild(net);
+  const showNet=()=>{ const o=it.scores.reduce((a,s,i)=>a+(i?s.score:0)-s.minus,0), n=it.cur.reduce((a,s,i)=>a+(i?s.score:0)-s.minus,0);
+    net.textContent='這頂原本 '+fmt(o)+' 分'+(n!==o?'　→　複查後 '+fmt(n)+' 分':''); net.className='orig'+(n!==o?' changed':''); };
+  it.details.forEach((d,i)=>{
+    const s=it.scores[i]||{score:0,minus:0,notes:''}, cur=it.cur[i];
+    const box=el('div','seg'+(it.appealPoints.indexOf(i+1)>=0?' ap':''));
+    const top=el('div','seg-top');
+    const nm=el('span'); nm.appendChild(el('span','seg-name',SEG[i]+'　'));
+    nm.append(i===0 ? (d.said?'說成：'+d.said:'沒有聽到帽款') : (d.cardId?d.cardId+' '+d.cardName:'沒有判斷出特性'));
+    top.appendChild(nm);
+    top.appendChild(el('span','orig','原判 '+(s.score?'+1':'0')+(s.minus?'　−'+fmt(s.minus):'')));
+    box.appendChild(top);
+    const notes=[]; if(s.notes) notes.push(s.notes); if(i>0 && d.pointText) notes.push('講到：'+d.pointText);
+    notes.push((/開口/.test(s.notes)?'':'開口 '+(d.onset==null?'—':d.onset+' 秒')+'・')+'最長停頓 '+fmt(d.maxGap)+' 秒');
+    box.appendChild(el('div','why',notes.join('；')));
+    if(d.reason) box.appendChild(el('div','why','AI：'+d.reason));
+    if(d.transcript) box.appendChild(el('div','tr','「'+d.transcript+'」'));
+    if(it.appealPoints.indexOf(i+1)>=0) box.appendChild(el('div','why','★ 同仁申請複查這一段'));
+    const ed=el('div','edit');
+    if(d.audio) ed.appendChild(playBtn(it.id,i+1)); else ed.appendChild(el('span','muted small','沒有錄音檔'));
+    const l1=el('label',null, i===0?'廠牌型號 ':'得分 '); const s1=el('select');
+    (i===0?[['1','答對'],['0','答錯']]:[['1','+1'],['0','0']]).forEach(([v,t])=>{ const o=el('option',null,t); o.value=v; s1.appendChild(o); });
+    s1.value=String(cur.score); s1.onchange=()=>{ cur.score=Number(s1.value); dirty=true; showNet(); updateTotal(); }; l1.appendChild(s1); ed.appendChild(l1);
+    const l2=el('label',null,'扣分 '); const s2=el('select');
+    [0,0.5,1].forEach(v=>{ const o=el('option',null,v?'−'+v:'不扣'); o.value=v; s2.appendChild(o); });
+    if([0,0.5,1].indexOf(cur.minus)<0){ const o=el('option',null,'−'+cur.minus); o.value=cur.minus; s2.appendChild(o); }
+    s2.value=String(cur.minus); s2.onchange=()=>{ cur.minus=Number(s2.value); dirty=true; showNet(); updateTotal(); }; l2.appendChild(s2); ed.appendChild(l2);
+    box.appendChild(ed); c.appendChild(box);
+  });
+  showNet();
+  if(it.violations) c.appendChild(el('div','why','用語提醒：'+it.violations));
+  c.appendChild(replyField(it));
+  return c;
+}
+
+function newTotal(){
+  const t=D.test; let v=Number(t.hit)||0;
+  if(t.mode==='情境'){
+    D.items.forEach(it=>it.cur.forEach((c,i)=>{ const s=it.scores[i]; if(i) v+=c.score-s.score; v-=c.minus-s.minus; }));
+  } else D.items.forEach(it=>{ v+=it.val-it.hit; });
+  v=Math.round(v*2)/2; v=Math.max(0, t.total!==''?Math.min(Number(t.total),v):v);
+  return v;
+}
+function updateTotal(){
+  const t=D.test, v=newTotal(), tot=document.getElementById('total');
+  tot.textContent=''; tot.append('整次總分　原本 '+fmt(t.hit)+' → 複查後 '); tot.appendChild(el('b',null,fmt(v))); tot.append(' / '+t.total);
+}
+
+function changedItems(){
+  const scene=D.test.mode==='情境';
+  return D.items.filter(it=> it.ap || it.reply!==it.reply0 || (scene ? JSON.stringify(it.cur)!==it.cur0 : it.val!==it.val0));
+}
+async function doSave(){
+  const save=document.getElementById('save'), scene=D.test.mode==='情境';
+  const items=changedItems().map(it=> scene
+    ? {recordId:it.id, reply:it.reply||'', segs:it.cur.map((c,i)=>({seg:i+1, score:c.score, minus:c.minus}))}
+    : {recordId:it.id, reply:it.reply||'', reviewedHit:it.val});
+  save.disabled=true; save.textContent='儲存中…';
+  try{
+    const r=await api('reviewSave',{testId:D.test.testId, items, note:D.noteEl.value});
+    if(!r.ok){ save.disabled=false; save.textContent='儲存複查結果'; alert(errText(r)); return; }
+    dirty=false;
+    const id=D.test.testId; await renderDetail(id);
+    const m=el('p','ok-msg','已儲存。'+D.test.name+'的紀錄會顯示複查後 '+fmt(r.reviewedHit)+' / '+D.test.total+' 分'+(r.reviewedBrand?'，廠牌型號 '+r.reviewedBrand:'')+'。');
+    app.insertBefore(m, app.children[1]); window.scrollTo(0,0);
+  }catch(e){ save.disabled=false; save.textContent='儲存複查結果'; alert('連不上伺服器，請確認網路後再按一次儲存。'); }
+}
+
+route();
+</script>
+</body>
+</html>
