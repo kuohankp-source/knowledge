@@ -1503,12 +1503,15 @@ function scenePick(n){
   const set=modelSet(), c=scfg();
   const pool=set.list.filter(x=>helmetImgs(x).length);
   n=Math.min(n, pool.length);
+  // 專用特性（A 類以外）只有 1～2 個的帽款，一場最多 2 頂，避免難度差太多（1.8.1）
+  const few=x=>sceneGroups(x).filter(g=>(BY[g[0]]||{}).cat!=='A').length<=2;
   let best=null;
   for(let t=0;t<300;t++){
     const hats=shuffle(pool.slice()).slice(0,n), layers=hats.map(()=>Math.random()<0.5?2:3);
     const m=sceneMaxPoints(hats, layers, c.aLimit);
-    if(!best || m>best.m) best={hats, layers, m};
-    if(m===n*3) break;
+    const ok=hats.filter(few).length<=2;
+    if(!best || m>best.m || (m===best.m && ok && !best.ok)) best={hats, layers, m, ok};
+    if(m===n*3 && ok) break;
   }
   const looks=shuffle(Object.keys(SCENE_POS).filter(k=>k.startsWith('look'))), holds=shuffle(Object.keys(SCENE_POS).filter(k=>k.startsWith('hold')));
   let li=0, hi=0;
@@ -1713,8 +1716,9 @@ function sceneIntro(wrap){
   [`一次 ${n} 頂帽款，畫面上只有客人和帽子的圖，沒有文字提示。`,
    `看圖判斷情境：客人站著「看」貨架上的帽子、還沒碰到 → 講基本版（快而且短）；客人把帽子「拿起來」→ 講進階版。`,
    `每頂分 4 段，時間到自動換下一段（說完也可以按「下一段」）：① 說出廠牌和型號 ${c.brandSec} 秒 → ② ③ ④ 各講這頂帽子的一個特性，各 ${c.featureSec} 秒。`,
-   `一個特性要講出卡片名稱，加上其中一個正確要點，才算 1 分；滿分 ${n*3} 分。廠牌型號另外計分（${n} 頂答對幾頂），認錯帽款不影響後面的特性分數。`,
+   `一個特性要讓人聽得出是哪一項（講出卡片名稱，或意思清楚的說法），加上其中一個正確要點，才算 1 分；滿分 ${n*3} 分。廠牌型號另外計分（${n} 頂答對幾頂），認錯帽款不影響後面的特性分數。`,
    `同一張卡的同一版（基本版或進階版）整場只算一次，重複的不給分。`+(c.aLimit?`A 類（通用屬性）整場最多算 ${c.aLimit} 個。`:''),
+   ...(c.aLimit ? [`小技巧：特性多的帽款先講專用特性，A 類（通用屬性）留給特性少的帽款。`] : []),
    `講了這頂帽子沒有的特性：那一項 0 分，再扣 ${c.wrongPenalty} 分。`,
    `每一段開始後超過 ${c.startSec} 秒還沒開口，扣 ${c.latePenalty} 分；講到一半停超過 ${c.gapSec} 秒，那一項不計分（就算講對）。`,
    c.dailyLimit ? `每人每天最多 ${c.dailyLimit} 次。按下開始就算一次，中途中止、放棄或沒考完也算。` : `不限次數。`,
@@ -1805,7 +1809,7 @@ function sceneResult(wrap){
         const li=el('li', ok?'hit':'miss'); li.appendChild(el('span','mark', ok?'✓':'✗'));
         const tx=el('div');
         const t=el('div','pt'); t.appendChild(el('span','seg-name',SCENE_SEGS[i]+'　'));
-        t.append(i===0 ? (d.said?`你說：${d.said}`:'沒有聽到帽款') : (d.cardId?`${d.cardId} ${d.cardName}`:'沒有判斷出特性'));
+        t.append(i===0 ? (d.said?`你說：${d.said}`:'沒有聽到帽款') : (d.cardId?`AI 判斷你講的是：${d.cardId} ${d.cardName}`:'AI 沒有判斷出你講的是哪個特性'));
         t.appendChild(el('span','seg-score', (ok?'+1':'0')+(r.minus?`　−${fmtScore(r.minus)}`:'')));
         tx.appendChild(t);
         const notes=(r.notes||[]).slice(); if(i>0 && ok && d.pointText) notes.push('講到：'+d.pointText);

@@ -281,7 +281,7 @@ function sceneItem(it){
     const box=el('div','seg'+(it.appealPoints.indexOf(i+1)>=0?' ap':''));
     const top=el('div','seg-top');
     const nm=el('span'); nm.appendChild(el('span','seg-name',SEG[i]+'　'));
-    nm.append(i===0 ? (d.said?'說成：'+d.said:'沒有聽到帽款') : (d.cardId?d.cardId+' '+d.cardName:'沒有判斷出特性'));
+    nm.append(i===0 ? (d.said?'說成：'+d.said:'沒有聽到帽款') : (d.cardId?'AI 判斷講的是：'+d.cardId+' '+d.cardName:'AI 沒有判斷出特性'));
     top.appendChild(nm);
     top.appendChild(el('span','orig','原判 '+(s.score?'+1':'0')+(s.minus?'　−'+fmt(s.minus):'')));
     box.appendChild(top);
