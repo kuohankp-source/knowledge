@@ -84,6 +84,10 @@ details.other>summary{cursor:pointer;color:var(--muted);font-weight:700;margin:1
 .save:disabled{opacity:.5;cursor:default}
 .note-card textarea{min-height:72px}
 @media (prefers-color-scheme:dark){.save{color:#0E1512}}
+.stage{position:relative;aspect-ratio:3/4;width:min(300px,100%);margin:8px 0;border-radius:12px;overflow:hidden;background:var(--line)}
+.stage img{position:absolute;display:block}
+.stage img.bg{inset:0;width:100%;height:100%;object-fit:cover}
+.stage img.hat{height:auto;filter:drop-shadow(0 6px 6px rgba(0,0,0,.28))}
 </style>
 </head>
 <body>
@@ -250,11 +254,25 @@ function examItem(it){
   return c;
 }
 
+// 重現這一頂的出題畫面（紀錄裡存的 view：背景、帽款照片、手、位置）
+function viewStage(v){
+  const st=el('div','stage');
+  const add=(cls,src)=>{ const i=document.createElement('img'); i.className=cls; i.src=src; i.alt=''; i.onerror=()=>{ st.replaceWith(el('div','muted small','畫面用的圖片已經不在網站上')); }; st.appendChild(i); return i; };
+  add('bg', v.bg);
+  const hat=add('hat', v.hat);
+  hat.style.width=(v.w*100)+'%'; hat.style.left=(v.cx*100)+'%';
+  if(v.by!=null){ hat.style.bottom=((1-v.by)*100)+'%'; hat.style.transform='translateX(-50%)'; }
+  else { hat.style.top=(v.cy*100)+'%'; hat.style.transform='translate(-50%,-50%)'; }
+  if(v.hand) add('bg', v.hand);
+  st.setAttribute('role','img'); st.setAttribute('aria-label','出題畫面');
+  return st;
+}
 function sceneItem(it){
   const c=el('div','card');
   const h=el('div','q-head'); h.appendChild(el('b',null,'第 '+it.qIndex+' 頂')); h.appendChild(el('span',null,it.helmet||it.cardName));
   h.appendChild(el('span','chip',it.layer===3?'拿起帽子・進階版':'看著帽子・基本版')); if(it.ap) h.appendChild(el('span','tag ap','申請複查'));
   if(it.reviewedAt) h.appendChild(el('span','tag done','已複查')); c.appendChild(h);
+  if(it.view) c.appendChild(viewStage(it.view)); else c.appendChild(el('div','muted small','這筆紀錄沒有保存出題畫面'));
   const net=el('div','orig'); c.appendChild(net);
   const showNet=()=>{ const o=it.scores.reduce((a,s,i)=>a+(i?s.score:0)-s.minus,0), n=it.cur.reduce((a,s,i)=>a+(i?s.score:0)-s.minus,0);
     net.textContent='這頂原本 '+fmt(o)+' 分'+(n!==o?'　→　複查後 '+fmt(n)+' 分':''); net.className='orig'+(n!==o?' changed':''); };

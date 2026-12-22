@@ -1404,6 +1404,7 @@ async function renderHistory(wrap, onBack){
       t.items.forEach(x=>{ const row=el('div','hist-q');
         if(scene){
           row.appendChild(el('div',null,`第 ${x.qIndex||''} 頂 ${x.helmet||x.cardName}・${x.situation==='拿'?'拿起帽子（進階版）':'看著帽子（基本版）'}　`+(x.reviewedHit!==''?`複查後這頂 ${x.reviewedHit} 分（AI 原判講對 ${x.hit} / ${x.total} 個特性）`:`AI 判斷講對 ${x.hit} / ${x.total} 個特性`)));
+          if(x.view) row.appendChild(viewStage(x.view, true));
           const SEGN=['廠牌型號','特性一','特性二','特性三'];
           if((x.reviewDetail||[]).length) row.appendChild(el('div','hist-reply','複查改判：'+x.reviewDetail.map(d=>{ const a=[];
             if(d.score!==d.oldScore) a.push(d.seg===1?(d.score?'改為答對':'改為答錯'):(d.oldScore?'+1':'0')+' → '+(d.score?'+1':'0'));
@@ -1522,6 +1523,20 @@ function preloadImgs(urls){
 // 情境圖檔名；「拿」的圖另有一層手（hand），疊在帽子前面
 function sceneImg(k){ return 'img/scenes/'+k+((SCENE_POS[k]||{}).v||'')+'.jpg'; }
 function sceneHand(k){ const p=SCENE_POS[k]||{}; return p.hand ? 'img/scenes/'+k+(p.v||'')+'_hand.webp' : null; }
+// 這一頂出題畫面的完整內容（跟紀錄一起存起來，之後原樣重現）
+function sceneView(q){ const p=SCENE_POS[q.scene]||{cx:.5,cy:.6,w:.4}; return { bg:sceneImg(q.scene), hand:sceneHand(q.scene)||'', hat:q.img, cx:p.cx, cy:p.cy, by:p.by, w:p.w }; }
+function viewStage(v, small){
+  const st=el('div','scene-stage'+(small?' small':''));
+  const add=(cls,src)=>{ const i=document.createElement('img'); i.className=cls; i.src=src; i.alt=''; i.draggable=false; st.appendChild(i); return i; };
+  add('bg', v.bg);
+  const hat=add('hat'+(v.by!=null?' on-shelf':''), v.hat);
+  hat.style.width=(v.w*100)+'%'; hat.style.left=(v.cx*100)+'%';
+  if(v.by!=null){ hat.style.bottom=((1-v.by)*100)+'%'; hat.style.transform='translateX(-50%)'; }
+  else { hat.style.top=(v.cy*100)+'%'; hat.style.transform='translate(-50%,-50%)'; }
+  if(v.hand) add('bg', v.hand);
+  st.setAttribute('role','img'); st.setAttribute('aria-label','出題畫面');
+  return st;
+}
 function sceneStage(q, small){
   const st=el('div','scene-stage'+(small?' small':''));
   const bg=document.createElement('img'); bg.className='bg'; bg.src=sceneImg(q.scene); bg.alt=''; st.appendChild(bg);
@@ -1631,7 +1646,7 @@ async function sceneSendEval(q){
   try{
     if(!q.payload) q.payload=await Promise.all(q.segs.map(async s=>({ audio: await blobB64(s.blob), mimeType: s.blob?s.blob.type:'', durationSec: s.dur, limitSec: s.limit,
       onset: s.vadOk ? (s.vad.onset==null?null:Math.round(s.vad.onset*10)/10) : 0, maxGap: s.vadOk ? Math.round(s.vad.maxGap*10)/10 : 0 })));
-    const r=await api('sceneEval',{session:S.session, testId:SC.testId, qIndex:q.idx, line:LINE, helmet:modelKey(q.x), helmetCards:sceneGroups(q.x), layer:q.layer, scene:q.scene, segs:q.payload});
+    const r=await api('sceneEval',{session:S.session, testId:SC.testId, qIndex:q.idx, line:LINE, helmet:modelKey(q.x), helmetCards:sceneGroups(q.x), layer:q.layer, scene:q.scene, view:sceneView(q), segs:q.payload});
     if(r.ok){ q.status='done'; q.record=r.record; }
     else { q.status='error'; q.err = r.error==='session_expired' ? '登入已過期' : r.error==='ai_error' ? 'AI 判讀暫時失敗' : '判讀失敗'; }
   }catch(e){ q.status='error'; q.err='連不上伺服器'; }
