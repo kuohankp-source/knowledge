@@ -1460,7 +1460,7 @@ const HELMET_IMG = [
   {"k":"ZEUS DJS","d":"ZEUS_DJS","n":[1,2,3]},
   {"k":"ZEUS RST","d":"ZEUS_RST","n":[1,2,3]}
 ];
-const SCENE_POS = {"look_01":{"cx":0.71,"by":0.555,"w":0.32},"look_02":{"cx":0.66,"by":0.58,"w":0.3},"look_03":{"cx":0.66,"by":0.56,"w":0.3},"look_04":{"cx":0.7,"by":0.58,"w":0.3},"look_05":{"cx":0.63,"by":0.61,"w":0.32},"look_06":{"cx":0.68,"by":0.6,"w":0.3},"hold_01":{"cx":0.33,"cy":0.62,"w":0.42},"hold_02":{"cx":0.75,"cy":0.65,"w":0.4},"hold_03":{"cx":0.38,"cy":0.72,"w":0.46},"hold_04":{"cx":0.63,"cy":0.6,"w":0.4},"hold_05":{"cx":0.37,"cy":0.71,"w":0.48},"hold_06":{"cx":0.55,"cy":0.62,"w":0.46}};   // 帽款照片貼在情境圖的位置（比例）：看 = 帽底中心 cx、by；拿 = 中心 cx、cy；w = 帽寬
+const SCENE_POS = {"look_01":{"cx":0.71,"by":0.555,"w":0.32},"look_02":{"cx":0.66,"by":0.58,"w":0.3},"look_03":{"cx":0.66,"by":0.56,"w":0.3},"look_04":{"cx":0.7,"by":0.58,"w":0.3},"look_05":{"cx":0.63,"by":0.61,"w":0.32},"look_06":{"cx":0.68,"by":0.6,"w":0.3},"hold_01":{"cx":0.33,"cy":0.69,"w":0.42,"v":"_v2","hand":1},"hold_02":{"cx":0.66,"cy":0.63,"w":0.42,"v":"_v2","hand":1},"hold_03":{"cx":0.49,"cy":0.69,"w":0.49,"v":"_v2","hand":1},"hold_04":{"cx":0.53,"cy":0.63,"w":0.46,"v":"_v2","hand":1},"hold_05":{"cx":0.4,"cy":0.69,"w":0.46,"v":"_v2","hand":1},"hold_06":{"cx":0.51,"cy":0.68,"w":0.44,"v":"_v2","hand":1}};   // 帽款照片貼在情境圖的位置（比例）：看 = 帽底中心 cx、by；拿 = 中心 cx、cy；w = 帽寬
 const SCENE_SEGS = ['帽款','特性 1','特性 2','特性 3'];
 let SC = { phase: 'intro' };
 function scfg(){ return (DATA && DATA.speech && DATA.speech.scene) || null; }
@@ -1519,15 +1519,19 @@ function preloadImgs(urls){
     im.onload=()=>{ clearTimeout(to); ok(); }; im.onerror=()=>{ clearTimeout(to); bad(new Error(u)); }; im.src=u; })));
 }
 /* 情境圖＋帽款照片 */
+// 情境圖檔名；「拿」的圖另有一層手（hand），疊在帽子前面
+function sceneImg(k){ return 'img/scenes/'+k+((SCENE_POS[k]||{}).v||'')+'.jpg'; }
+function sceneHand(k){ const p=SCENE_POS[k]||{}; return p.hand ? 'img/scenes/'+k+(p.v||'')+'_hand.webp' : null; }
 function sceneStage(q, small){
   const st=el('div','scene-stage'+(small?' small':''));
-  const bg=document.createElement('img'); bg.className='bg'; bg.src='img/scenes/'+q.scene+'.jpg'; bg.alt=''; st.appendChild(bg);
+  const bg=document.createElement('img'); bg.className='bg'; bg.src=sceneImg(q.scene); bg.alt=''; st.appendChild(bg);
   const p=SCENE_POS[q.scene]||{cx:.5,cy:.6,w:.4};
   const hat=document.createElement('img'); hat.className='hat'+(q.layer===2?' on-shelf':''); hat.src=q.img; hat.alt=''; hat.draggable=false;
   hat.style.width=(p.w*100)+'%'; hat.style.left=(p.cx*100)+'%';
   if(p.by!=null){ hat.style.bottom=((1-p.by)*100)+'%'; hat.style.transform='translateX(-50%)'; }
   else { hat.style.top=(p.cy*100)+'%'; hat.style.transform='translate(-50%,-50%)'; }
   st.appendChild(hat);
+  if(sceneHand(q.scene)){ const h=document.createElement('img'); h.className='bg'; h.src=sceneHand(q.scene); h.alt=''; h.draggable=false; st.appendChild(h); }
   st.setAttribute('role','img'); st.setAttribute('aria-label', small ? modelKey(q.x) : '情境圖');
   return st;
 }
@@ -1570,7 +1574,7 @@ async function startScene(){
   catch(e){ return fail(e && e.name==='NotAllowedError' ? '沒有麥克風權限。請點網址列左邊的圖示，把「麥克風」改成允許，再重新整理頁面。' : '找不到麥克風，請確認裝置後再試。'); }
   const qs=scenePick(c.models||5);
   SC.phase='loading'; SC.error=null; renderScene();
-  try{ await preloadImgs([...new Set(qs.map(q=>q.img).concat(qs.map(q=>'img/scenes/'+q.scene+'.jpg')))]); }
+  try{ await preloadImgs([...new Set(qs.map(q=>q.img).concat(qs.map(q=>sceneImg(q.scene)), qs.map(q=>sceneHand(q.scene)).filter(Boolean)))]); }
   catch(e){ return fail('圖片載入失敗，請確認網路後再試（這次沒有算次數）。'); }
   if(SC.phase!=='loading') return;   // 載入期間離開了
   let r; try{ r=await api('sceneStart',{session:S.session, line:LINE}); }catch(e){ return fail('連不上伺服器，請確認網路後再試。'); }
