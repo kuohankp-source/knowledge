@@ -116,7 +116,7 @@ function errText(r){
   if(r && r.error==='not_found') return '找不到這次測驗的資料。';
   return '讀取失敗，請稍後再試。'+(r&&r.error?'（'+r.error+'）':'');
 }
-function tagEl(mode){ return el('span','tag '+(mode==='情境'?'scene':'exam'), mode==='情境'?'情境測驗':'正式測驗'); }
+function tagEl(mode){ return el('span','tag '+(mode==='情境'?'scene':'exam'), mode==='情境'?'情境測驗':'口說測驗'); }
 function go(testId){
   if(dirty && !confirm('還有沒儲存的修改，確定要離開？')) return false;
   dirty=false; location.hash = 'k='+encodeURIComponent(KEY)+(testId?'&t='+encodeURIComponent(testId):''); return true;
@@ -137,7 +137,7 @@ async function renderList(){
   let r; try{ r = await api('reviewList'); }catch(e){ app.textContent=''; app.appendChild(el('p','err','連不上伺服器，請確認網路後重新整理。')); return; }
   app.textContent='';
   if(!r.ok){ app.appendChild(el('p','err',errText(r))); return; }
-  app.appendChild(el('p','muted small','正式測驗與情境測驗的複查申請。點一筆進去聽錄音、改分數、寫評語。練習測驗的複查仍在試算表處理。'));
+  app.appendChild(el('p','muted small','口說測驗與情境測驗的複查申請。點一筆進去聽錄音、改分數、寫評語。口說練習的複查仍在試算表處理。'));
   const sec = (title, list, empty)=>{
     app.appendChild(el('h2',null,title+'（'+list.length+'）'));
     if(!list.length){ app.appendChild(el('p','muted',empty)); return; }
