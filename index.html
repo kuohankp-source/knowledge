@@ -2048,7 +2048,7 @@ function renderDrill(){
 function drHistBtn(w){ const bar=el('div','speak-top'), b=el('button','hist-btn','我的練習紀錄'); b.type='button'; b.onclick=()=>{ DR={phase:'history'}; renderDrill(); window.scrollTo(0,0); }; bar.appendChild(b); w.appendChild(bar); }
 function drIntro(w,h,d){
   drHistBtn(w);
-  const c=el('div','card drill-card'), hd=el('div','bhead'); hd.appendChild(el('span',null,d.name)); hd.appendChild(el('span','chip','練習・不計入考核')); c.appendChild(hd);
+  const c=el('div','card drill-card'), hd=el('div','bhead'); hd.appendChild(el('span',null,d.name)); hd.appendChild(el('span','chip','練習・不列入計分')); c.appendChild(hd);
   const ul=el('ul','speak-rules'); [`一次 ${drCfg().questions} 題，每題 **${drSec(d.kind)} 秒**，時間到自動換下一題。`,...d.how,'不限次數。全部做完會出現檢討，並留下練習紀錄；中途離開不留紀錄。'].forEach(t=>ul.appendChild(boldInto(el('li'),t))); c.appendChild(ul);
   const go=el('button','rec-btn drill-go','開始練習'); go.type='button'; go.disabled=!drillOk(h); go.onclick=()=>drStart(h);
   const a=el('div','rec-area'); a.appendChild(go); c.appendChild(a);
@@ -2109,7 +2109,7 @@ const MENU = [
   { id:'learn', name:'學習', note:'先看懂、記熟', items:[
     { h:'read', ic:'book', name:'閱讀', desc:()=>'看每張卡的完整內容' },
     { h:'models', ic:'helm', name:'帽款', need:1, desc:id=>`${MODELS[id].list.length} 頂帽子各有哪些特性` }] },
-  { id:'drill', name:'練習', note:'不計入考核，可以放心多練', items:[
+  { id:'drill', name:'練習', note:'不列入計分，可以放心多練', items:[
     { h:'practice', ic:'card', name:'隨機抽卡', desc:()=>'說完再翻面對答案' },
     { h:'speak', ic:'mic', name:'口說練習', desc:()=>'自己選範圍，AI 判讀' },
     { h:'match-feat', ic:'tag', name:'看帽款選特性', need:1, desc:()=>`${drCfg().questions} 題，每題 ${drCfg().matchSec} 秒` },
