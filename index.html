@@ -514,6 +514,23 @@ button.kind{cursor:pointer}.kind img{height:40px}
 .zone{padding:14px 12px 12px;border-radius:22px}.zone-h h2{font-size:24px}.tiles a{flex-direction:column;align-items:flex-start;padding:12px;gap:8px}.drill .tiles a:first-child{flex-direction:row;align-items:center}.ico{width:38px;height:38px}.tiles b{font-size:17px}
 .dr-opts.hat{grid-template-columns:repeat(3,1fr)}.dr-opts.hat .dr-opt{font-size:13.5px}.dr-opts.hat .dr-opt img{height:58px}}
 
+/* ---------- 1.9.3 網站使用說明 ---------- */
+.guide-btn{display:inline-flex;align-items:center;gap:4px 12px;flex-wrap:wrap;margin-top:14px;min-height:48px;padding:8px 20px;border-radius:16px;background:var(--blue);color:#fff;text-decoration:none}
+.guide-btn b{font-size:17px}.guide-btn span{font-size:14px}.guide-btn:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.guide{max-width:720px;margin:0 auto;font-size:17px;line-height:1.8}.guide h1{font-size:30px;font-weight:900;margin:0 0 12px}
+.guide-toc{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.guide-toc button{min-height:44px;padding:6px 16px;border:2px solid var(--line-strong);border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.guide-sec{background:#fff;border:2px solid var(--line);border-radius:22px;padding:20px 24px 22px;margin-bottom:16px;scroll-margin-top:120px}
+.guide-sec h2{margin:0 0 10px;font-size:23px;font-weight:900;line-height:1.35}
+.guide-sec.learn h2,.guide-sec.drill h2,.guide-sec.test h2{display:inline-block;padding:2px 16px;border-radius:12px}
+.guide-sec.learn h2{background:var(--learn)}.guide-sec.drill h2{background:var(--drill)}.guide-sec.test h2{background:var(--test)}
+.guide-sec h3{margin:20px 0 4px;font-size:18px;font-weight:700}.guide-sec p{margin:0 0 12px}.guide-sec .sign{text-align:right;font-weight:700;margin:0}
+.guide-sec ul{margin:0 0 12px;padding-left:1.3em}.guide-sec li{margin-bottom:6px}
+.guide-go{display:inline-flex;align-items:center;min-height:44px;padding:4px 18px;border:2px solid var(--blue);border-radius:14px;color:var(--blue);font-weight:700;text-decoration:none;font-size:16px}
+.guide-pics{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:6px 0 14px}.guide-pics figure{margin:0}.guide-pics .scene-stage{height:auto;width:100%;margin:0}
+.guide-pics figcaption{text-align:center;font-size:15px;font-weight:700;margin-top:6px}
+@media (max-width:620px){.guide-btn{margin:10px 0 6px}.guide{font-size:16px}.guide-sec{padding:16px 16px 18px;scroll-margin-top:12px}.guide-pics{gap:8px}.guide-pics figcaption{font-size:13.5px}}
+
 </style>
 </head>
 <body>
@@ -2123,12 +2140,108 @@ const ICON = {book:'M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2
 function iconEl(k){ const d=el('div','ico'), n='http://www.w3.org/2000/svg', v=document.createElementNS(n,'svg'), p=document.createElementNS(n,'path'); v.setAttribute('viewBox','0 0 24 24'); v.setAttribute('aria-hidden','true'); p.setAttribute('d',ICON[k]); v.appendChild(p); d.appendChild(v); return d; }
 const HERO = ['ZEUS_210BC/13','KK_808A/11','KK_808A/13','SOL_OF-87/12','GRS_A399/12'];   // 首頁馬路上的裝飾帽款（用練習組的圖，不用考題圖）
 function menuItems(g, lineId){ return g.items.filter(i=>!i.need || MODELS[lineId]); }
+/* ---------------- 網站使用說明（1.9.3；內容與 Word「網站使用介紹」同步） ---------------- */
+// 每段：['t',文字] 段落、['s',文字] 小標、['b',項目…] 條列、['a',連結,文字] 前往按鈕、['sign',文字]、['pics'] 情境示意圖
+const GUIDE = [
+  { id:'why', name:'為什麼要做這個網站', body:[
+    ['t','這套知識系統從建立到現在，已經改版好幾次了。在介紹怎麼使用之前，我想先說明為什麼要做它。'],
+    ['s','醫學院裡的「安妮」'],
+    ['t','我在醫學院的時候，有一項很基本的操作叫 CPR（心肺復甦術）。老師會用講的、用畫的，也會讓我們看影片，但終究要親手做過，臨床需要的時候才用得出來。'],
+    ['t','可是 CPR 不能拿真人來練。一個正常的人被拿來做 CPR，輕一點會肋骨骨折，嚴重的話可能反而害了他的性命。所以我們有一個專門用來練習的假人，叫做「安妮」。按壓的位置、力道、速度對不對，它都量得出來。做對了亮綠燈，做錯了亮紅燈。為了通過考試，每個同學都對著安妮練了很多次。'],
+    ['s','一個故障的安妮'],
+    ['t','後來我讀到一位臺灣醫生作家寫的故事。他當兵時擔任醫官，部隊裡也有一個安妮，但它是故障的：按在正確的位置會亮紅燈，按在接近胃的地方，才會亮綠燈。軍中要換一個裝置很不容易，所以他和同袍只好用錯誤的方式不斷練習，直到綠燈亮起。'],
+    ['t','我那時候就在想：這樣訓練出來的一群人，如果真的遇到弟兄需要急救，他們是會救了他，還是會因為太熟悉錯誤的位置，反而害了他？'],
+    ['s','這個網站，就是我們的安妮'],
+    ['t','客人離開了，你才發現剛才跟他講的很可能是錯的；或者有什麼該提醒他，卻忘了說、忘了怎麼說。我不希望大家有這種懊悔，所以做了這個網站：'],
+    ['b','學習：把接待客人需要的知識，整理成容易吸收的內容。','練習：讓你知道自己的理解對不對。這裡不列入計分，可以放心出錯。','測驗：確認你在接待客人的情境下，能不能把學到的說出來。'],
+    ['t','安妮要盡可能接近真人，所以我不用紙筆測驗，而是用口說和情境的方式。有時候，我和店長也會到店裡做現場測驗。'],
+    ['s','為什麼有這麼多計分規則'],
+    ['t','情境測驗的規則看起來有點繁瑣，但每一條都是從客人的感受來的：'],
+    ['b','停頓太久會影響分數：講得熟不熟、從不從容、連不連貫，客人都感覺得到。','重複的特性不計分：如果每一頂帽子都只講同樣幾個特性，客人會覺得你只懂這幾樣。','講錯特性會倒扣：對客人說這頂帽子有它沒有的特性，比沒說更嚴重。'],
+    ['t','這些規則會帶來什麼效果，我現在還沒有十足的把握，要看大家實際測驗的結果，再來調整。我希望它能讓說得好的同仁被看見，也讓還不熟練的同仁知道自己該往哪裡加強。'],
+    ['s','會有壓力，但請把它當成練習的機會'],
+    ['t','之前我們透過賓果遊戲，讓大家開始接觸這套系統。下個年度起，測驗會成為每個月考核的基本要求，實際的項目和標準會另外公告。'],
+    ['t','這會不會帶來壓力？我想是會的，緊張也是正常的。正因為會緊張，才要先在平板上練到熟。在安妮面前講錯，我們可以重來；在客人面前講錯，就不一定有第二次機會了。'],
+    ['t','如果你還沒有把握，就好好讀知識卡、多練習，也可以請教同事、教育長、店長，或直接來問我。這些測驗不是為了考倒大家。'],
+    ['t','通過測驗，不代表你已經是一位成熟的門市人員，但這是一個開始，也是一個基本標準。這是一份需要專業能力的工作，你們都是擁有專業能力的門市人員，我希望你們帶著自豪感去面對客人。'],
+    ['s','請幫我一起顧好這個安妮'],
+    ['t','我最不希望的，就是我們的安妮變成那個故障的安妮。所以我需要大家幫忙：'],
+    ['b','覺得 AI 判錯了，請在結果頁勾選「申請複查」，我和店長會聽錄音判定。','發現內容有錯，請告訴店長、教育長或我。'],
+    ['t','像 OF-77 的廠牌原本標錯了，發現之後，網站和公告都已經更正。只要大家願意說出來，這套系統就會越來越完善。'],
+    ['t','謝謝大家。'],['sign','老闆'] ]},
+  { id:'start', name:'開始使用', body:[
+    ['b','只能用店內登記過的平板。看到「登記這台裝置」的畫面，不要自行輸入，請通知店長。','「人員代碼」是你打卡用的英文字母，「密碼」是店長給你的兩位數字。不要告訴別人，也不要用別人的代碼。','平板是大家共用的，用完請按右上角「登出」。','閒置太久，或到了每天 17:00、22:30，系統會自動登出；重新登入即可，練習進度不會消失。','首頁分成三區：藍色是學習、黃色是練習、粉紅色是測驗。只有測驗計分。'] ]},
+  { id:'learn', name:'學習', zone:'learn', body:[
+    ['s','閱讀'],
+    ['b','目錄依類別排列：A 通用屬性、B 扣具、C 鏡片與視野、D 進階認證、E 帽體與配件。','每張卡分五層：-1 同仁練習、-2 基本版、-3 進階版是必學；-4 客人誤區、-5 閒聊素材是附加。','基本版：客人停下來看帽子時，立刻說得出口的一兩句話。進階版：客人有興趣時，再深入說明。','勾選「只看必學」會隱藏 -4、-5。','建議順序：先學階段 1（到店先學），再學階段 2、階段 3。'],
+    ['a','#read','去閱讀'],
+    ['s','帽款'],
+    ['b','查每頂帽子有哪些特性，也可以用特性反過來找帽款。'],
+    ['a','#models','去看帽款'] ]},
+  { id:'drill', name:'練習', zone:'drill', body:[
+    ['t','練習不列入計分，請放心練。建議先用隨機抽卡背熟，再用口說練習開口講。'],
+    ['s','隨機抽卡'],
+    ['b','先自己說出 -1、-2、-3，再點卡片翻面對照。','說得出來按「我會了」；說不完整按「再練一次」，過幾張會再出現。'],
+    ['a','#practice','去抽卡'],
+    ['s','口說練習'],
+    ['b','先勾選要練的卡片，再按「開始測驗」。第一次使用請允許使用麥克風。','題目出現後會倒數，接著自動錄音；說完可以按「說完了，下一題」。','意思有講到就算，不必一字不差。'],
+    ['a','#speak','去口說練習'],
+    ['s','勾選練習'],
+    ['b','看帽款選特性：看照片，勾出這頂帽子的專用特性（A 類不考）。','看特性選帽款：看一個特性，勾出有它的帽款。','選擇題：勾出正確的說法。首頁顯示「題目審閱中」時還不能使用。','每題全部勾對才算答對，做完有檢討。'],
+    ['a','#match-feat','去看帽款選特性'] ]},
+  { id:'test', name:'測驗', zone:'test', body:[
+    ['s','考試前一定要知道'],
+    ['b','請確認店內沒有客人、不會被打斷。','按下開始並確定就算一次，中途中止、放棄或沒考完都算。剩餘次數看首頁。','測驗中不要切換 App 或分頁、拉下通知列、讓螢幕關閉，否則立刻中止。','顯示判讀中的時候，可以先去看閱讀，但不要登出或關閉網頁。'],
+    ['s','口說測驗'],
+    ['b','考這個主題的全部卡片，不能選範圍。作答方式和口說練習一樣。'],
+    ['a','#exam','去口說測驗'],
+    ['s','情境測驗'],
+    ['b','一場 5 頂帽子。每頂先說廠牌和型號，再講三個特性。','客人看著帽子，還沒碰到：講基本版。','客人拿起帽子：講進階版。'],
+    ['pics'],
+    ['b','每個特性要讓人聽得出是哪一項，再加上一個正確要點。','完整的計分規則在情境測驗的開始頁，按開始之前請先看完。'],
+    ['a','#scene','去情境測驗'] ]},
+  { id:'result', name:'看成績與申請複查', body:[
+    ['b','考完會逐題顯示對錯和原因。顯示「判讀失敗」時按重新判讀，錄音不會遺失。','覺得 AI 判錯了：在該題或該段勾選申請複查，再按「送出勾選的複查」。老闆和店長會聽錄音後判定。','口說練習和測驗區各頁都有「我的測驗紀錄・複查結果」，可以看分數、複查結果和回覆。','系統會保存登入時間、看過的卡、練習結果，以及口說與情境測驗的錄音（只有老闆和店長能聽）。錄音會送到 Google 的 Gemini AI 判讀，請不要說出客人或自己的個人資料。'] ]},
+  { id:'faq', name:'常見問題', body:[
+    ['s','顯示「人員代碼或密碼不正確」'],['t','確認代碼是打卡字母、密碼是兩位數字；仍不行請問店長。'],
+    ['s','顯示「連不上伺服器」'],['t','確認平板有連上網路後再試。'],
+    ['s','沒有麥克風權限'],['t','點網址列左邊的圖示，把麥克風改成允許，再重新整理。'],
+    ['s','測驗到一半有客人'],['t','按「放棄測驗」，先接待客人。這一次仍算在今天的次數裡。'],
+    ['s','開始按鈕是灰色的'],['t','今天次數用完，或另一個測驗還在判讀中。'] ]}
+];
+function guidePics(){
+  const box=el('div','guide-pics');
+  [['look_01','SOL_OF-87/12','看著帽子 → 基本版'],['hold_05','KK_808A/11','拿起帽子 → 進階版']].forEach(([s,h,cap])=>{   // 用練習組的帽款圖，不用考題圖
+    const f=el('figure'); f.appendChild(viewStage(sceneView({scene:s,img:'img/helmets/'+h+'.webp'}))); f.appendChild(el('figcaption',null,cap)); box.appendChild(f); });
+  return box;
+}
+function renderGuide(){
+  app.textContent='';
+  const w=el('div','guide'); w.appendChild(el('h1',null,'網站使用說明'));
+  const toc=el('nav','guide-toc'); toc.setAttribute('aria-label','說明目錄'); w.appendChild(toc);
+  GUIDE.forEach(g=>{
+    const sec=el('section','guide-sec '+(g.zone||'')); sec.appendChild(el('h2',null,g.name));
+    const b=el('button',null,g.name); b.type='button'; b.onclick=()=>sec.scrollIntoView(); toc.appendChild(b);
+    g.body.forEach(([k,...v])=>{
+      if(k==='t') sec.appendChild(el('p',null,v[0]));
+      else if(k==='s') sec.appendChild(el('h3',null,v[0]));
+      else if(k==='sign') sec.appendChild(el('p','sign',v[0]));
+      else if(k==='pics') sec.appendChild(guidePics());
+      else if(k==='b'){ const u=el('ul'); v.forEach(x=>u.appendChild(el('li',null,x))); sec.appendChild(u); }
+      else if(k==='a' && (modelSet() || !['#models','#match-feat','#scene'].includes(v[0]))){ const a=el('a','guide-go',v[1]+' →'); a.href=v[0]; sec.appendChild(a); }
+    });
+    w.appendChild(sec); });
+  const h=el('a','guide-go','回到首頁'); h.href='#home'; w.appendChild(h);
+  app.appendChild(w);
+}
+
 function renderHome(){
   app.textContent='';
   const w = el('div','home'), hero = el('div','hero'), row = el('div','hero-in'), hi = el('div','home-hello');
   hi.appendChild(el('div','home-store','戴上安全帽／真田騎士用品'));
   hi.appendChild(el('h1',null,`${S.user.name||S.user.code}，你好`));
   hi.appendChild(el('p',null,'今天想先學、先練，還是直接測驗？'));
+  const gd = el('a','guide-btn'); gd.href='#guide'; gd.appendChild(el('b',null,'網站使用說明')); gd.appendChild(el('span',null,'第一次使用請先看')); hi.appendChild(gd);
   const ride = el('div','ride'); ride.setAttribute('aria-hidden','true');
   HERO.forEach(p=>{ const i=el('img'); i.src='img/helmets/'+p+'.webp'; i.alt=''; ride.appendChild(i); });
   row.appendChild(hi); row.appendChild(ride); hero.appendChild(row); hero.appendChild(el('div','road')); w.appendChild(hero);
@@ -2161,6 +2274,7 @@ function route(){
   if(DRILL[currentMode] && h!==currentMode) drStop();
   if(currentMode==='scene' && h!=='scene'){ if(SC.phase==='ready'||SC.phase==='rec') abortScene('離開情境測驗頁面'); else if(SC.phase==='loading') SC.phase='intro'; }
   if(h==='' || h==='home'){ currentMode='home'; document.onkeydown=null; renderHome(); }
+  else if(h==='guide'){ if(currentMode!=='guide') track('open_guide'); currentMode='guide'; document.onkeydown=null; renderGuide(); }
   else if(h==='practice'){ currentMode='practice'; renderPractice(); }
   else if(h==='models'){ currentMode='models'; document.onkeydown=null; if(currentMode!==lastModelsMode) track('open_models'); renderModels(); }
   else if(h==='speak'){ currentMode='speak'; document.onkeydown=null; if(TS.phase==='history') TS.phase='intro'; renderSpeak(); }
@@ -2170,7 +2284,7 @@ function route(){
   else { currentMode='read'; document.onkeydown=null; renderRead(BY[h]||h==='rules'?h:(h==='intro'?'intro':null)); }
   const home = currentMode==='home';
   document.getElementById('modes').hidden = home;
-  document.getElementById('line-name').hidden = home;
+  document.getElementById('line-name').hidden = home || currentMode==='guide';
   lastModelsMode = currentMode;
   const g = MENU.find(x=>x.items.some(i=>i.h===currentMode));
   document.querySelectorAll('#modes a').forEach(a=>a.setAttribute('aria-current', g && a.dataset.g===g.id ? 'page' : 'false'));
